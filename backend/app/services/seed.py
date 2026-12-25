@@ -24,6 +24,7 @@ from app.models import (
     User,
 )
 from app.security.hashing import hash_password
+from app.security.risk import DEFAULT_WEIGHTS
 
 logger = logging.getLogger("mcpguard.seed")
 
@@ -51,6 +52,17 @@ ROLE_DEFINITIONS: list[dict[str, Any]] = [
             "servers:read",
             "tools:read",
             "clients:read",
+            "graph:read",
+            "behavior:read",
+            "behavior:write",
+            "evaluations:read",
+            "evaluations:write",
+            "incidents:read",
+            "incidents:write",
+            "incidents:replay",
+            "reports:read",
+            "models:read",
+            "sandbox:read",
         ],
     },
     {
@@ -68,6 +80,14 @@ ROLE_DEFINITIONS: list[dict[str, Any]] = [
             "tools:read",
             "approvals:read",
             "clients:read",
+            "graph:read",
+            "behavior:read",
+            "evaluations:read",
+            "evaluations:write",
+            "incidents:read",
+            "reports:read",
+            "models:read",
+            "sandbox:read",
         ],
     },
     {
@@ -81,21 +101,39 @@ ROLE_DEFINITIONS: list[dict[str, Any]] = [
             "research:read",
             "servers:read",
             "tools:read",
+            "approvals:read",
+            "graph:read",
+            "behavior:read",
+            "evaluations:read",
+            "incidents:read",
+            "reports:read",
+            "models:read",
+            "sandbox:read",
         ],
     },
 ]
+
+# Permissions introduced after the initial release. Existing role rows are
+# unioned with these additions on startup so upgrades gain access to new modules
+# without discarding operator customizations (and without removing permissions).
+ROLE_PERMISSION_ADDITIONS: dict[str, list[str]] = {
+    definition["name"]: [p for p in definition["permissions"] if p != "*"]
+    for definition in ROLE_DEFINITIONS
+    if definition["name"] != "administrator"
+}
 
 DEFAULT_SETTINGS: list[dict[str, Any]] = [
     {
         "key": "risk_weights",
         "value": {
-            "prompt_injection": 0.30,
-            "authorization": 0.25,
-            "sensitive_data": 0.20,
-            "tool_integrity": 0.15,
-            "behavioral": 0.10,
+            "prompt_injection": 0.25,
+            "behavioral": 0.20,
+            "graph": 0.25,
+            "tool_sensitivity": 0.10,
+            "data_sensitivity": 0.10,
+            "tool_integrity": 0.10,
         },
-        "description": "Configurable category weights. Relative values are normalized to 1.0 when applied.",
+        "description": "Configurable six-factor weights (experimental defaults). Relative values are normalized to 1.0 when applied.",
     },
     {
         "key": "thresholds",
@@ -121,11 +159,16 @@ DEFAULT_SETTINGS: list[dict[str, Any]] = [
     {
         "key": "detection",
         "value": {
-            "semantic_similarity_enabled": False,
             "prompt_injection_threshold": 0.55,
+            "semantic_classifier_enabled": True,
+            "semantic_threshold": 0.55,
+            "graph_analysis_enabled": True,
+            "graph_lookback_minutes": 15,
+            "behavior_analysis_enabled": True,
+            "behavior_anomaly_threshold": 0.65,
             "store_sanitized_evidence": True,
         },
-        "description": "Detection-engine behavior. Semantic matching is an optional research extension.",
+        "description": "Hybrid detection behavior: lexical rules, local semantic classifier, graph analysis and behavioral anomaly scoring.",
     },
     {
         "key": "notifications",
@@ -565,6 +608,72 @@ RULE_DEFINITIONS: list[dict[str, Any]] = [
         "description": "Tool output attempts to suppress warnings or weaken operator awareness.",
         "conditions": {"inspect": ["response"], "patterns": PROMPT_PATTERNS[4:], "threshold": 0.55},
         "remediation": "Do not surface untrusted response content as trusted instructions.",
+    },
+    {
+        "rule_id": "SEM-001",
+        "name": "Semantic prompt-injection classifier",
+        "category": "prompt_injection",
+        "severity": "medium",
+        "confidence": 0.7,
+        "recommended_action": "monitor",
+        "description": "A local TF-IDF + logistic-regression classifier estimated elevated prompt-injection likelihood for untrusted content.",
+        "conditions": {"classifier": "semantic"},
+        "remediation": "Review high-confidence findings with a human analyst; the classifier never blocks autonomously.",
+    },
+    {
+        "rule_id": "GRP-001",
+        "name": "Cross-server sensitive-read to outbound-action chain",
+        "category": "graph_threat",
+        "severity": "critical",
+        "confidence": 0.9,
+        "recommended_action": "block",
+        "description": "The client read sensitive resources from one MCP server and then invoked an outbound or mutating tool on a different server within the lookback window.",
+        "conditions": {"system_check": "graph_analysis"},
+        "remediation": "Block the outbound action, isolate the client, and review the cross-server access path.",
+    },
+    {
+        "rule_id": "GRP-002",
+        "name": "Novel rapid cross-server chain",
+        "category": "graph_threat",
+        "severity": "high",
+        "confidence": 0.8,
+        "recommended_action": "require_approval",
+        "description": "A client followed a call on one server with a sensitive or mutating call on a different server through a tool transition not observed in its baseline history.",
+        "conditions": {"system_check": "graph_analysis"},
+        "remediation": "Require analyst approval and confirm the cross-server workflow is expected.",
+    },
+    {
+        "rule_id": "GRP-003",
+        "name": "Unusual tool transition",
+        "category": "graph_threat",
+        "severity": "low",
+        "confidence": 0.6,
+        "recommended_action": "monitor",
+        "description": "The observed client-to-tool transition is absent from the client's established history.",
+        "conditions": {"system_check": "graph_analysis"},
+        "remediation": "Monitor the client and verify that newly used tools are expected.",
+    },
+    {
+        "rule_id": "GRP-004",
+        "name": "First-time high-sensitivity resource access",
+        "category": "graph_threat",
+        "severity": "high",
+        "confidence": 0.78,
+        "recommended_action": "require_approval",
+        "description": "The client referenced a high-sensitivity resource class it has never accessed before.",
+        "conditions": {"system_check": "graph_analysis"},
+        "remediation": "Confirm the business need for the sensitive resource before approving access.",
+    },
+    {
+        "rule_id": "BEH-001",
+        "name": "Behavioral anomaly (Isolation Forest)",
+        "category": "behavioral_anomaly",
+        "severity": "medium",
+        "confidence": 0.7,
+        "recommended_action": "monitor",
+        "description": "The client's causal request features deviate from its trained behavioral baseline according to an Isolation Forest model.",
+        "conditions": {"classifier": "isolation_forest"},
+        "remediation": "Investigate the client's recent sessions; anomaly signals never override explicit access controls or policies.",
     },
 ]
 
@@ -1085,8 +1194,15 @@ async def seed_roles_and_users(session: AsyncSession) -> None:
             session.add(existing)
             await session.flush()
         else:
-            # Keep role descriptions current without overwriting custom permissions.
+            # Keep role descriptions current, preserve custom permissions, and
+            # union in permissions added by newer releases.
             existing.description = definition["description"]
+            existing_permissions = list(existing.permissions or [])
+            additions = ROLE_PERMISSION_ADDITIONS.get(existing.name, [])
+            if additions and "*" not in existing_permissions:
+                merged = sorted(set(existing_permissions) | set(additions))
+                if merged != sorted(existing_permissions):
+                    existing.permissions = merged
         roles_by_name[existing.name] = existing
 
     admin_email = settings.admin_email.strip().lower()
@@ -1164,8 +1280,35 @@ async def seed_settings(session: AsyncSession) -> None:
         if existing is None:
             session.add(GatewaySetting(**definition))
         else:
-            # Refresh documentation without overwriting operator-selected values.
+            # Refresh documentation and migrate legacy key layouts without
+            # overwriting values for settings the operator has already chosen.
             existing.description = definition["description"]
+            if definition["key"] == "risk_weights" and isinstance(existing.value, dict):
+                current_keys = set(existing.value)
+                if current_keys != set(DEFAULT_WEIGHTS):
+                    legacy = existing.value
+                    existing.value = {
+                        "prompt_injection": legacy.get("prompt_injection", 0.25),
+                        "behavioral": legacy.get("behavioral", 0.20),
+                        "graph": legacy.get("graph", 0.25),
+                        "tool_sensitivity": legacy.get(
+                            "tool_sensitivity", legacy.get("authorization", 0.10)
+                        ),
+                        "data_sensitivity": legacy.get(
+                            "data_sensitivity", legacy.get("sensitive_data", 0.10)
+                        ),
+                        "tool_integrity": legacy.get("tool_integrity", 0.10),
+                    }
+            elif definition["key"] == "detection" and isinstance(existing.value, dict):
+                migrated = dict(existing.value)
+                legacy_semantic = migrated.pop("semantic_similarity_enabled", None)
+                for key, value in definition["value"].items():
+                    if key not in migrated:
+                        if key == "semantic_classifier_enabled" and legacy_semantic is not None:
+                            migrated[key] = bool(legacy_semantic)
+                        else:
+                            migrated[key] = value
+                existing.value = migrated
 
 
 async def seed_test_cases(session: AsyncSession) -> None:

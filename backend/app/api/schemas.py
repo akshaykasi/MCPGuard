@@ -163,3 +163,85 @@ class ApprovalCreateInternal(BaseModel):
 
     request_id: uuid.UUID
     note: str = ""
+
+
+class GraphAnalyzeRequest(StrictModel):
+    tool_name: str = Field(min_length=1, max_length=320)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    role: Literal["administrator", "security_analyst", "developer", "viewer"] | None = None
+    client_id: str | None = Field(default=None, max_length=80)
+    prior_events: list[dict[str, Any]] | None = Field(default=None, max_length=100)
+
+
+class BehaviorTrainRequest(StrictModel):
+    subject_id: str | None = Field(default=None, max_length=80, description="MCP client_id to train; omit to train all eligible clients")
+    force: bool = False
+
+
+class BehaviorScoreRequest(StrictModel):
+    subject_id: str = Field(min_length=1, max_length=80)
+    tool_name: str = Field(min_length=1, max_length=320)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+class EvaluationRunCreate(StrictModel):
+    dataset_version: str | None = Field(default=None, max_length=40)
+    split: Literal["train", "validation", "test", "all"] = "test"
+    baselines: list[
+        Literal[
+            "rules_only",
+            "classifier_only",
+            "policies_classifier",
+            "policies_classifier_graph",
+            "full_mcpguard",
+        ]
+    ] = Field(
+        default_factory=lambda: [
+            "rules_only",
+            "classifier_only",
+            "policies_classifier",
+            "policies_classifier_graph",
+            "full_mcpguard",
+        ],
+        min_length=1,
+        max_length=5,
+    )
+
+
+class IncidentCreate(StrictModel):
+    title: str = Field(min_length=3, max_length=250)
+    description: str = Field(default="", max_length=4000)
+    severity: Literal["low", "medium", "high", "critical"] = "medium"
+    category: str = Field(default="", max_length=60)
+    assigned_to: uuid.UUID | None = None
+    related_event_ids: list[uuid.UUID] = Field(default_factory=list, max_length=50)
+
+
+class IncidentUpdate(StrictModel):
+    title: str | None = Field(default=None, min_length=3, max_length=250)
+    description: str | None = Field(default=None, max_length=4000)
+    severity: Literal["low", "medium", "high", "critical"] | None = None
+    status: Literal["open", "investigating", "contained", "resolved", "closed"] | None = None
+    assigned_to: uuid.UUID | None = None
+    resolution_summary: str | None = Field(default=None, max_length=4000)
+
+
+class IncidentEvidenceCreate(StrictModel):
+    evidence_type: Literal["note", "request_event", "evidence", "timeline", "control"] = "note"
+    title: str = Field(min_length=1, max_length=250)
+    summary: str = Field(default="", max_length=4000)
+    ref_id: str | None = Field(default=None, max_length=120)
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class IncidentReplayRequest(StrictModel):
+    """Sanitized, in-memory policy replay. Never forwards calls to upstreams."""
+
+    use_snapshot_policies: bool = True
+    include_current_policies: bool = False
+    semantic_classifier_enabled: bool = True
+
+
+class SandboxExecuteRequest(StrictModel):
+    code: str = Field(min_length=1, max_length=20_000)
+    timeout_seconds: int | None = Field(default=None, ge=1, le=120)

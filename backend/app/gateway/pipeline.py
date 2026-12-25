@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
@@ -12,9 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.behavior.engine import BehaviorEngine
 from app.config import Settings
 from app.detectors.patterns import PatternRuleDetector
+from app.detectors.semantic import get_semantic_detector
 from app.detectors.system import from_rule
+from app.graph.analyzer import GraphAnalyzer
 from app.models import (
     ApprovalRequest,
     DetectionRule,
@@ -37,6 +41,8 @@ from app.security.utils import fingerprint_arguments, flatten_text
 from app.services.rate_limiter import SlidingWindowCounter
 from app.services.settings_service import get_security_config
 
+logger = logging.getLogger("mcpguard.pipeline")
+
 
 @dataclass(slots=True)
 class EvaluationBundle:
@@ -53,6 +59,9 @@ class EvaluationBundle:
     evaluation_latency_ms: float = 0.0
     data_origin: str = "live"
     request_id: str | None = None
+    behavior_draft: dict[str, Any] | None = None
+    extra_category_scores: dict[str, float] = field(default_factory=dict)
+    extra_context: dict[str, Any] = field(default_factory=dict)
 
     @property
     def access_failed(self) -> bool:
@@ -71,6 +80,8 @@ class SecurityPipeline:
         self.settings = settings
         self.counter = counter
         self.policy_engine = PolicyEngine(counter)
+        self.graph_analyzer = GraphAnalyzer()
+        self.behavior_engine = BehaviorEngine(settings.model_dir)
 
     async def _load_context(
         self,
@@ -173,6 +184,20 @@ class SecurityPipeline:
         args_text = flatten_text(arguments, max_chars=self.settings.max_tool_arguments_bytes)
         findings.extend(PatternRuleDetector(rules).scan_scope("arguments", args_text))
 
+        # Hybrid semantic layer: a local classifier adds probabilistic evidence.
+        # It never blocks by itself, and missing artifacts fall back to rules.
+        detection_config = config.get("detection") or {}
+        if bool(detection_config.get("semantic_classifier_enabled", True)):
+            semantic = get_semantic_detector(self.settings.model_dir)
+            if semantic.available:
+                findings.extend(
+                    semantic.scan(
+                        args_text,
+                        scope="arguments",
+                        threshold_override=detection_config.get("semantic_threshold"),
+                    )
+                )
+
         baseline = None
         if tool is not None:
             baseline = (
@@ -267,6 +292,58 @@ class SecurityPipeline:
             )
             approval_reason = requiring or "Human approval is required by policy."
 
+        # Graph threat intelligence: inspect the client's prior allowed calls
+        # for suspicious cross-server chains before forwarding this request.
+        if bool(detection_config.get("graph_analysis_enabled", True)):
+            try:
+                graph_findings = await self.graph_analyzer.analyze_request(
+                    session,
+                    actor=actor,
+                    server=server,
+                    tool=tool,
+                    arguments=arguments,
+                    lookback_minutes=int(detection_config.get("graph_lookback_minutes", 15)),
+                )
+                findings.extend(graph_findings)
+            except Exception:
+                # Graph analytics are an additional signal; a graph store failure
+                # must not silently authorize or deadlock the gateway. Fail closed
+                # only for explicit policy/authorization failures.
+                logger.exception("Graph analysis failed for request")
+
+        # Behavioral analytics: per-client Isolation Forest baseline. Cold-start
+        # clients and missing artifacts produce no score and no finding.
+        behavior_draft: dict[str, Any] | None = None
+        behavior_scores: dict[str, float] = {}
+        extra_context: dict[str, Any] = {}
+        if bool(detection_config.get("behavior_analysis_enabled", True)) and actor.client_pk is not None:
+            try:
+                behavior = await self.behavior_engine.score_request(
+                    session,
+                    subject_id=actor.client_id,
+                    subject_name=actor.name,
+                    client_pk=actor.client_pk,
+                    server_slug=server.slug if server else None,
+                    server_name=server.name if server else None,
+                    tool_name=tool.name if tool else requested_tool_name,
+                    arguments=arguments,
+                    threshold=detection_config.get("behavior_anomaly_threshold"),
+                )
+                if behavior.findings:
+                    findings.extend(behavior.findings)
+                behavior_scores = dict(behavior.extra_category_scores)
+                behavior_draft = behavior.draft_assessment()
+                if behavior_draft is not None:
+                    extra_context["behavior"] = {
+                        "status": behavior.status,
+                        "model_version": behavior.model_version,
+                        "anomaly_score": behavior.anomaly_score,
+                        "threshold": behavior.threshold,
+                        "is_anomaly": behavior.is_anomaly,
+                    }
+            except Exception:
+                logger.exception("Behavior analysis failed for request")
+
         evaluation = compute_risk(
             findings=findings,
             policy_outcome=policy_outcome,
@@ -275,6 +352,8 @@ class SecurityPipeline:
             thresholds=config.get("thresholds"),
             response_mode=False,
             approval_reason=approval_reason,
+            extra_category_scores=behavior_scores or None,
+            extra_context=extra_context or None,
         )
         evaluation.approval_reason = approval_reason
         evaluation.evaluated_at = datetime.now(timezone.utc)
@@ -296,6 +375,9 @@ class SecurityPipeline:
             approval_candidate_id=approval.id if approval else None,
             evaluation_latency_ms=elapsed,
             data_origin=data_origin,
+            behavior_draft=behavior_draft,
+            extra_category_scores=behavior_scores,
+            extra_context=extra_context,
         )
 
     async def evaluate_response(
@@ -305,11 +387,27 @@ class SecurityPipeline:
         response_payload: dict[str, Any] | str,
         response_text: str,
     ) -> ResponseEvaluation:
+        inspected_response = response_text[: self.settings.max_inspected_response_bytes]
         response_findings = PatternRuleDetector(bundle.rules).scan_scope(
             "response",
-            response_text[: self.settings.max_inspected_response_bytes],
+            inspected_response,
             source="response",
         )
+        detection_config = bundle.security_config.get("detection") or {}
+        if (
+            bool(detection_config.get("semantic_classifier_enabled", True))
+            and inspected_response.strip()
+        ):
+            semantic = get_semantic_detector(self.settings.model_dir)
+            if semantic.available:
+                response_findings.extend(
+                    semantic.scan(
+                        inspected_response,
+                        scope="response",
+                        source="response",
+                        threshold_override=detection_config.get("semantic_threshold"),
+                    )
+                )
         findings = [*bundle.evaluation.findings, *response_findings]
         evaluation = compute_risk(
             findings=findings,
@@ -319,6 +417,8 @@ class SecurityPipeline:
             thresholds=bundle.security_config.get("thresholds"),
             response_mode=True,
             approval_reason=None,
+            extra_category_scores=bundle.extra_category_scores or None,
+            extra_context=bundle.extra_context or None,
         )
         evaluation.evaluated_at = datetime.now(timezone.utc)
         redaction_required = bool(evaluation.risk_breakdown.get("redaction_required"))

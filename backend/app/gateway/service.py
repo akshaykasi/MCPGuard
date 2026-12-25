@@ -19,6 +19,7 @@ from mcp import types
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.behavior.engine import COMPLETED_STATUSES
 from app.config import Settings
 from app.database import SessionLocal
 from app.gateway.pipeline import EvaluationBundle, ResponseEvaluation, SecurityPipeline
@@ -162,7 +163,57 @@ class GatewayService:
             error=error,
             approval_id=approval_id,
         )
+        await self._record_behavior_post_event(session, bundle=bundle, event=event)
         return event.id
+
+    async def _record_behavior_post_event(
+        self,
+        session: AsyncSession,
+        *,
+        bundle: EvaluationBundle,
+        event: Any,
+    ) -> None:
+        """Persist the behavioral assessment and auto-train cold-start profiles.
+
+        Behavioral bookkeeping is supplementary evidence: failures are logged
+        and never change the gateway decision or response.
+        """
+        engine = self.pipeline.behavior_engine
+        detection = bundle.security_config.get("detection") or {}
+        changed = False
+        if bundle.behavior_draft is not None:
+            try:
+                recorded = await engine.record_assessment(
+                    session,
+                    draft=bundle.behavior_draft,
+                    request_event_id=event.id,
+                    commit=False,
+                )
+                changed = changed or recorded is not None
+            except Exception:
+                logger.exception("Failed to persist behavioral assessment for event %s", event.id)
+        if (
+            bool(detection.get("behavior_analysis_enabled", True))
+            and getattr(event, "data_origin", None) == "live"
+            and getattr(event, "decision", None) == "allow"
+            and getattr(event, "status", None) in COMPLETED_STATUSES
+        ):
+            try:
+                trained = await engine.maybe_autotrain_after_event(
+                    session,
+                    event=event,
+                    threshold=detection.get("behavior_anomaly_threshold"),
+                    commit=False,
+                )
+                changed = changed or trained is not None
+            except Exception:
+                logger.exception("Behavioral auto-training failed for event %s", event.id)
+        if changed:
+            try:
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                logger.exception("Failed to commit behavioral evidence for event %s", event.id)
 
     async def handle_tool_call(
         self,

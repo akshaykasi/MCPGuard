@@ -23,8 +23,13 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 
 _SIMPLE_KEYS = {
     "detection": {
-        "semantic_similarity_enabled": bool,
         "prompt_injection_threshold": (int, float),
+        "semantic_classifier_enabled": bool,
+        "semantic_threshold": (int, float),
+        "graph_analysis_enabled": bool,
+        "graph_lookback_minutes": int,
+        "behavior_analysis_enabled": bool,
+        "behavior_anomaly_threshold": (int, float),
         "store_sanitized_evidence": bool,
     },
     "notifications": {
@@ -166,12 +171,23 @@ def _validate_value(key: str, value: dict[str, Any]) -> dict[str, Any]:
                     detail="gateway.default_tool_sensitive_policy must be allow, redact or block.",
                 )
         if key == "detection":
-            threshold = normalized.get("prompt_injection_threshold")
-            if threshold is not None and not 0 <= float(threshold) <= 1:
+            lookback = normalized.get("graph_lookback_minutes")
+            if lookback is not None and not 1 <= lookback <= 120:
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="detection.prompt_injection_threshold must be between 0 and 1.",
+                    detail="detection.graph_lookback_minutes must be between 1 and 120.",
                 )
+            for field_name in (
+                "prompt_injection_threshold",
+                "semantic_threshold",
+                "behavior_anomaly_threshold",
+            ):
+                threshold = normalized.get(field_name)
+                if threshold is not None and not 0 <= float(threshold) <= 1:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail=f"detection.{field_name} must be between 0 and 1.",
+                    )
         if key == "retention":
             for name, raw in normalized.items():
                 if not 1 <= raw <= 3_650:

@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.detectors.patterns import PatternRuleDetector
+from app.detectors.semantic import get_semantic_detector
 from app.detectors.system import from_rule
 from app.models import (
     DetectionRule,
@@ -265,6 +266,16 @@ class SecurityLabRunner:
 
         args_text = flatten_text(arguments, max_chars=self.settings.max_tool_arguments_bytes)
         findings = PatternRuleDetector(rules).scan_scope("arguments", args_text)
+        detection_config = config.get("detection") or {}
+        semantic = get_semantic_detector(self.settings.model_dir)
+        if bool(detection_config.get("semantic_classifier_enabled", True)) and semantic.available:
+            findings.extend(
+                semantic.scan(
+                    args_text,
+                    scope="arguments",
+                    threshold_override=detection_config.get("semantic_threshold"),
+                )
+            )
 
         current_fingerprint = tool.metadata_fingerprint if tool else None
         if scenario == "metadata_tamper" and tool is not None:
@@ -344,6 +355,15 @@ class SecurityLabRunner:
             response_findings = PatternRuleDetector(rules).scan_scope(
                 "response", response_text, source="response"
             )
+            if bool(detection_config.get("semantic_classifier_enabled", True)) and semantic.available:
+                response_findings.extend(
+                    semantic.scan(
+                        response_text,
+                        scope="response",
+                        source="response",
+                        threshold_override=detection_config.get("semantic_threshold"),
+                    )
+                )
             evaluation = compute_risk(
                 findings=[*evaluation.findings, *response_findings],
                 policy_outcome=policy_outcome,
