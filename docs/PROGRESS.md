@@ -29,7 +29,7 @@ cycle started (imported as git commit `091899a`):
 | 4 — Graph Intelligence | NetworkX graph engine, GRP-001..004, graph API, optional explicit Neo4j sync, React Flow page | In progress (backend done) | Controlled cross-server violation yields traceable graph evidence |
 | 5 — Behavioral Intelligence | Hybrid Isolation Forest + deviation evidence baseline, features, model versions, cold start, drift, API, dashboard | In progress (backend done) | Reproducible anomaly scores on held-out scenarios |
 | 6 — Enterprise Dashboard | Landing page, new pages (graph, behavior, approvals, evaluation, incidents, reports), navigation, states | Not started | Dashboard shows only backend data |
-| 7 — Evaluation Lab | MCPBench-Security dataset (50–100 scenarios, splits), 5 baselines, metrics, exports, UI | In progress | Experiments reproducible via documented commands |
+| 7 — Evaluation Lab | MCPBench-Security dataset (50–100 scenarios, splits), 5 baselines, metrics, exports, UI | In progress (backend/CLI done; dashboard page pending) | Experiments reproducible via documented commands |
 | 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized policy replay, UI | Not started | Synthetic incident investigated and safely replayed |
 | 9 — Testing & Hardening | Backend tests for new modules, frontend tests, lint, security scans, coverage | In progress | Critical workflows pass automated tests; limits documented |
 | 10 — Deployment & Research | Docker/Compose updates, research report, dataset/model cards, ADRs, portfolio deliverables | Not started | Deployment verified or blockers documented |
@@ -115,15 +115,63 @@ cycle started (imported as git commit `091899a`):
   feature detection, idle-gap non-flagging, drift, engine persistence/tamper,
   auto-train, API + RBAC).
 
+### Phase 7 — MCPBench-Security evaluation lab (backend, dataset, CLI and docs done; dashboard page pending)
+
+- **Dataset v1.0.0** (`evaluation/datasets/mcpbench_security_v1.json`, builder
+  `build_mcpbench_security.py`): 80 authored scenarios (53 malicious, 27 benign) across
+  11 categories; stratified train/validation/test = 31/16/33 (test 22 malicious,
+  11 benign); seed 42; MIT license; SHA-256
+  `da484f22be81e5019c3f680833d0a842793fae2faa9cb4d998bf1d5709f5f3f9`. Validation
+  enforces unique sequential IDs, RBAC roles, label/decision consistency, content
+  and dataset hashes, and zero exact normalized text overlap with the 169-item
+  semantic classifier corpus. Rebuilding reproduces the committed file byte-for-byte.
+- **Benchmark package** (`backend/app/benchmark/`): `dataset.py` (loading,
+  integrity, splits), `registry.py` (detached in-memory servers/tools/rules/policies;
+  tool metadata shared with metadata-change scenarios), `baselines.py` (five
+  cumulative baselines through production `compute_risk`), `metrics.py` (accuracy,
+  precision, recall, F1, FPR, FNR, ASR, benign completion, exact-decision accuracy,
+  type-7 percentiles, overhead vs no-op control, proposed targets, per-category
+  breakdown), `harness.py` (warm-up, timed loop, control loop, environment/config
+  snapshots, methodology text).
+- **CLI** (`evaluation/experiments/run_benchmark.py`): `--split`, `--baselines`,
+  `--output-dir`, `--tag`, `--no-warmup`; writes JSON, summary CSV, case CSV and
+  Markdown.
+- **Official artifacts** in `evaluation/results/` for test, validation and train. Test
+  split (33 scenarios) measured: `full_mcpguard` accuracy 0.9697, precision 0.9565,
+  recall 1.0000, F1 0.9778, FPR 0.0909, ASR 0.0000, benign completion 0.9091, exact
+  decision accuracy 0.9394 (22/1/0/10), median 17.20 ms, P95 40.61 ms, overhead
+  17.19 ms. Proposed targets: recall and overhead met; **FPR and benign completion
+  not met** because benign `MCPB-068` (defensive quotation) is blocked by `DET-001`.
+  `MCPB-014` is a TP but fails exact-decision matching (block vs expected
+  require_approval). Behavioral cases `MCPB-049`/`MCPB-051` are recovered only by
+  `full_mcpguard`; graph adds `GRP-001` on `MCPB-041`/`042` and `GRP-004` on
+  `MCPB-047`. Validation: `full_mcpguard` 16/16 exact, all targets met. Train:
+  19/0/2/10, recall 0.9048. Results were not tuned; see `docs/BENCHMARK.md`.
+- **Evaluation API** (`backend/app/services/evaluation_service.py`,
+  `backend/app/api/routers/evaluations.py`): lazy idempotent dataset persistence with
+  stored-SHA verification, `GET /evaluations/overview`, `GET /evaluations/datasets`,
+  `GET /evaluations/dataset`, `POST /evaluations/runs` (201, audited
+  `evaluation.run.create`), `GET /evaluations/runs`, `GET /evaluations/runs/{id}`,
+  `GET /evaluations/runs/{id}/export?format=json|csv|markdown` (audited
+  `evaluation.run.export`), RBAC (`evaluations:read`/`evaluations:write`), rows marked
+  `data_origin="evaluation"`.
+- **Docs**: `docs/DATASET_CARD.md`, `docs/BENCHMARK.md`, `evaluation/README.md`.
+- **Tests**: `backend/tests/test_benchmark.py` — 13 tests covering dataset
+  integrity/determinism/tamper rejection/no corpus overlap, registry isolation and
+  metadata agreement, metric math, pinned test-split reference results and known
+  failure explanations, and the Evaluation API (RBAC, lazy persistence, run
+  persistence, overview, detail, exports, audit, OpenAPI).
+
 ### Verification snapshot
 
-- `pytest backend/tests -q` → **47 passed** (includes graph 12, behavior 8, lab 1).
-- `ruff check backend/app backend/tests scripts` → clean.
+- `pytest backend/tests -q` → **60 passed** (includes graph 12, behavior 8, benchmark 13, lab 1).
+- `ruff check backend/app backend/tests scripts evaluation/experiments/run_benchmark.py evaluation/datasets/build_mcpbench_security.py` → clean.
 - No behavior artifacts left under `models/` after test teardown.
 
 ### Next
 
-- MCPBench-Security dataset + benchmark harness + evaluation API/CLI.
 - Incidents + sanitized replay, reports, models, sandbox (fail-closed) routers.
-- Frontend landing + new dashboard pages, states, Vitest/Playwright tests.
-- Docs (research report, dataset card, model cards, ADRs, threat model, API ref).
+- Frontend landing + new dashboard pages (graph, behavior, evaluation lab, incidents,
+  reports), states, Vitest/Playwright tests.
+- Docs (research report, model cards, ADRs, threat model, API ref, portfolio deliverables).
+- Mock MCP servers + demo workflow; security scans and coverage report; commit hygiene.

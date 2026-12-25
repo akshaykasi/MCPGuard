@@ -243,6 +243,9 @@ session-credential binding. Expected results and a reproducible check list are i
 - [docs/API.md](docs/API.md) — REST, MCP and WebSocket reference.
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — trust boundaries, threats and mitigations.
 - [docs/RESEARCH.md](docs/RESEARCH.md) — detection methodology, corpus and metrics.
+- [docs/BENCHMARK.md](docs/BENCHMARK.md) — MCPBench-Security baselines, methodology and measured results.
+- [docs/DATASET_CARD.md](docs/DATASET_CARD.md) — benchmark dataset composition, splits, labels and limitations.
+- [evaluation/README.md](evaluation/README.md) — benchmark package, CLI and artifact overview.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — tests and reproduced end-to-end evidence.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Docker, PostgreSQL/Supabase, operations.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md) — explicit scope and residual risks.

@@ -29,6 +29,7 @@ from app.api.routers import (
     behavior,
     dashboard,
     detection_rules,
+    evaluations,
     events,
     graph,
     health,
@@ -77,6 +78,7 @@ OPENAPI_TAGS = [
     {"name": "Detection Rules", "description": "Detection rule catalogue and controls."},
     {"name": "Threat Graph", "description": "Graph threat-intelligence projection, dry-run analysis and optional Neo4j sync."},
     {"name": "Behavior Analytics", "description": "Per-client Isolation Forest baselines, dry-run scoring and drift analytics."},
+    {"name": "Evaluation Lab", "description": "MCPBench-Security dataset, five cumulative baselines, persisted case-level results and exports."},
 ]
 
 
@@ -195,6 +197,7 @@ def create_app() -> FastAPI:
         detection_rules.router,
         graph.router,
         behavior.router,
+        evaluations.router,
     ):
         # Canonical versioned API. The unversioned /api alias is kept for
         # backwards compatibility with existing clients and is hidden from the
