@@ -35,8 +35,11 @@ from app.api.routers import (
     health,
     incidents,
     lab,
+    models,
     policies,
+    reports,
     research,
+    sandbox,
     servers,
     threats,
     tools,
@@ -81,6 +84,9 @@ OPENAPI_TAGS = [
     {"name": "Behavior Analytics", "description": "Per-client Isolation Forest baselines, dry-run scoring and drift analytics."},
     {"name": "Evaluation Lab", "description": "MCPBench-Security dataset, five cumulative baselines, persisted case-level results and exports."},
     {"name": "Incidents", "description": "Investigation workspace: evidence capture, timelines, notes and sanitized in-memory replay."},
+    {"name": "Reports", "description": "On-demand operational reports rendered from database state with JSON, Markdown and CSV exports."},
+    {"name": "Models", "description": "Read-only model inventory: semantic classifier, behavioral Isolation Forest baselines and artifact integrity."},
+    {"name": "Sandbox", "description": "Fail-closed Docker sandbox availability and administrator-only snippet execution."},
 ]
 
 
@@ -140,7 +146,14 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Mcp-Session-Id", "Last-Event-ID", "MCP-Protocol-Version"],
-        expose_headers=["Content-Disposition", "Mcp-Session-Id", "X-MCPGuard-Export-Rows"],
+        expose_headers=[
+            "Content-Disposition",
+            "Mcp-Session-Id",
+            "X-MCPGuard-Export-Rows",
+            "X-MCPGuard-Report-Type",
+            "X-MCPGuard-Report-Format",
+            "X-MCPGuard-Report-Rows",
+        ],
         max_age=600,
     )
 
@@ -201,6 +214,9 @@ def create_app() -> FastAPI:
         behavior.router,
         evaluations.router,
         incidents.router,
+        reports.router,
+        models.router,
+        sandbox.router,
     ):
         # Canonical versioned API. The unversioned /api alias is kept for
         # backwards compatibility with existing clients and is hidden from the

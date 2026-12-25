@@ -119,7 +119,16 @@ Permission failures return `403`; missing or invalid credentials return `401`.
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/health` | public | Liveness, database check, gateway counts, stored event count and live subscriber count. |
+| GET | `/api/health` | public | Liveness, database check, gateway counts, stored event count, live subscriber count and component health. |
+
+`components` is additive, best-effort status; an unavailable optional component is
+reported inside `components` and does not turn liveness into an error:
+
+- `semantic_classifier`: `available`, `model_version`, `threshold`, `error`.
+- `behavior_models`: `profiles`, `active_profiles`, `model_versions` counts.
+- `graph`: `backend` and `neo4j_configured` (live Neo4j connectivity is not probed).
+- `sandbox`: `enabled`, `execution_available`, `fail_closed`, `reason`.
+- `evaluation`: `dataset_available`, `version`, `scenario_count`, `dataset_sha256`, `error`.
 
 ### Dashboard
 
@@ -417,6 +426,118 @@ sanitized stored arguments, tool registry state, rules, tool baselines and the s
 classifier from the current environment, it is an analyst aid rather than a guarantee of
 the production decision. Results are not broadcast over WebSocket.
 
+### Reports
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/reports` | `reports:read` |
+| GET | `/api/reports/{report_type}` | `reports:read` |
+
+All roles hold `reports:read`. `GET /api/reports` returns the report catalog.
+`report_type` is `executive`, `incidents` or `evaluations`. Reports are generated
+on demand from database state and are not persisted.
+
+- `executive` (`format=json|markdown`, `hours` 1–720, default 24): traffic in the
+  selected time window (decisions, risk levels, data origin, top primary
+  categories, distinct clients/tools, average/max risk, average latency), current
+  all-time incident, threat, alert and approval counts, configured control totals,
+  behavioral analytics totals, the bundled MCPBench-Security dataset summary, the
+  latest persisted test-split `full_mcpguard` run (if any), deterministic
+  observations and notes. CSV is rejected with `422`.
+- `incidents` (`format=json|markdown|csv`, `limit` 1–500, default 200): summary
+  counts over **all** incidents plus a newest-first register limited to `limit`
+  rows with evidence counts, replay counts, ownership and a `truncated` flag.
+- `evaluations` (`format=json|markdown|csv`): dataset integrity summary and the
+  latest completed persisted run per `(split, baseline)` in split order
+  `test`, `validation`, `train` and baseline order, with metrics, latency,
+  proposed-target checks and `targets_passed`. When no completed runs exist,
+  `has_runs` is `false` and `message` explains the empty state.
+
+`format=json` (default) returns the report payload directly. `format=markdown`
+and `format=csv` return downloadable responses with `Content-Disposition`,
+`Cache-Control: no-store`, `X-MCPGuard-Report-Type`, `X-MCPGuard-Report-Format`
+and, for tabular reports, `X-MCPGuard-Report-Rows`. CSV exports are prefixed
+with a UTF-8 BOM for spreadsheet compatibility and use LF line endings.
+Markdown/CSV exports are audited as `report.export` with format, row count,
+generation time and window/limit parameters; report bodies are never written to
+the audit log. Reports summarize recorded deployment data and are not compliance
+certifications.
+
+### Models
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/models` | `models:read` |
+| GET | `/api/models/semantic` | `models:read` |
+| GET | `/api/models/behavior` | `models:read` |
+| GET | `/api/models/versions` | `models:read` |
+
+Read-only inventory built from bundled artifacts, metadata and database rows; no
+metrics are computed on request.
+
+- `/models` combines summary items for the semantic classifier and behavioral
+  baselines, the latest completed test-split `full_mcpguard` evaluation highlight
+  (or `null`) and notes.
+- `/models/semantic` reports the classifier's model version (`semantic-v1.1.0`),
+  threshold (`0.55`), high-confidence threshold (`0.85`), `SEM-001` action policy
+  (probabilistic evidence only: monitor below `0.85`, `require_approval` at or
+  above `0.85`; never an autonomous block), artifact SHA-256 comparison, training
+  dataset summary, feature configuration, metrics and informative features. A
+  missing artifact reports `available: false` with `load_error`.
+- `/models/behavior` reports the hybrid Isolation Forest scoring schema
+  (`hybrid_iforest_deviation_v1`), model-version prefix (`iforest-v1.1.0`),
+  thresholds, causal feature names, training-data constraints, profile counts
+  (`active`, `cold_start`, drift) and registered versions. Accepts
+  `version_limit` 1–200 (default 50).
+- `/models/versions` lists `model_versions` rows newest first with recomputed
+  artifact integrity (`exists`, `sha256`, `expected_sha256`, `sha256_matches`)
+  and repository-relative `models/...` paths. Accepts `model_type` and `limit`
+  1–200. A missing or tampered behavioral artifact degrades to `cold_start` at
+  scoring time.
+
+### Sandbox
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/sandbox/status` | `sandbox:read` |
+| POST | `/api/sandbox/execute` | `sandbox:execute` (administrators only) |
+
+The optional Docker sandbox is **fail-closed** and disabled by default
+(`SANDBOX_ENABLED=false`). `GET /status` accepts `fresh=true` to bypass the
+short-lived (10 s) Docker probe cache and returns `enabled`, `docker`
+(`cli_found`, `daemon_reachable`, `server_version`), `image` (`name`,
+`present`), `limits`, `execution_available`, `fail_closed: true`, a
+human-readable `reason` and notes. `execution_available` is true only when the
+sandbox is enabled, the Docker daemon is reachable and the configured image is
+already present locally (images are never pulled automatically). Every
+disabled or unavailable reason includes "No code was executed."
+
+`POST /execute` body: `{"code": "<python source>", "timeout_seconds": 1..120}`
+(`code` 1–20,000 characters). Only administrators hold `sandbox:execute`; other
+roles receive `403`. When the sandbox is unavailable the endpoint returns `503`
+with the fail-closed reason and executes nothing. When available, the snippet is
+sent on stdin to `docker run ... <image> python -I -` inside a disposable
+container with:
+
+- `--network none`, read-only root filesystem, `--cap-drop ALL`,
+  `--security-opt no-new-privileges` and `--user 65534:65534`;
+- `--memory`, `--cpus`, `--pids-limit` from settings and a small `noexec`,
+  `nosuid` `/tmp` tmpfs;
+- a host-enforced wall-clock timeout (the requested timeout is clamped to
+  `SANDBOX_TIMEOUT_SECONDS`); on timeout the CLI process is killed and
+  `docker kill <name>` is attempted.
+
+Program code is never placed in the Docker argument list, a shell, logs or the
+audit trail. Each real execution attempt audits `sandbox.execute` with the code
+SHA-256 and byte length, timeout, exit code, duration, timeout flag and image
+(never the code or output). Responses contain `executed`, `timed_out`,
+`exit_code`, `duration_ms`, `timeout_seconds`, `stdout`/`stderr` (16,000-character
+cap with truncation flags), `code_sha256`, `code_bytes`, `container`, `isolation`
+and notes. `stdout`/`stderr` are untrusted text and must not be rendered as HTML.
+The sandbox reduces risk but is not a hardened multi-tenant isolation boundary;
+see `docs/LIMITATIONS.md`. Live Docker execution has not been verified against a
+Docker daemon in the delivery environment; automated tests mock availability.
+
 ### Audit logs
 
 | Method | Path | Permission |
@@ -638,10 +759,10 @@ or research records.
 | 403 | Authenticated but lacks permission, or session bound to another credential. |
 | 404 | Resource not found. |
 | 409 | State conflict (expired/consumed approval, no lab cases, referenced policy, stored evaluation dataset hash mismatch). |
-| 422 | Validated input violates schema/limits; generic details only. |
+| 422 | Validated input violates schema/limits, invalid report type/parameters, executive report CSV export requested, or incident resolution/closure lacks a resolution summary; generic details only. |
 | 429 | Login throttling or gateway auth-failure burst. |
 | 500 | Unexpected server error; details remain in server logs. |
-| 503 | Backend/auth dependency unavailable, MCPGuard API unreachable from the proxy, dataset unavailable, or Neo4j sync requested while unconfigured. |
+| 503 | Backend/auth dependency unavailable, MCPGuard API unreachable from the proxy, dataset unavailable, Neo4j sync requested while unconfigured, or sandbox execution disabled/unavailable/failed to start. |
 
 Inspect the live schema at <http://127.0.0.1:8000/openapi.json> for the authoritative
 current shape.

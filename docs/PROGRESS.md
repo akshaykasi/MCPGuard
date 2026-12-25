@@ -28,7 +28,7 @@ cycle started (imported as git commit `091899a`):
 | 3 — Security Engine | Hybrid semantic classifier, aligned 6-factor risk model, DLP retained, integrity retained, approvals retained | Done (backend) | Authorized calls succeed, unauthorized blocked, evidence recorded |
 | 4 — Graph Intelligence | NetworkX graph engine, GRP-001..004, graph API, optional explicit Neo4j sync, React Flow page | In progress (backend done) | Controlled cross-server violation yields traceable graph evidence |
 | 5 — Behavioral Intelligence | Hybrid Isolation Forest + deviation evidence baseline, features, model versions, cold start, drift, API, dashboard | In progress (backend done) | Reproducible anomaly scores on held-out scenarios |
-| 6 — Enterprise Dashboard | Landing page, new pages (graph, behavior, approvals, evaluation, incidents, reports), navigation, states | Not started | Dashboard shows only backend data |
+| 6 — Enterprise Dashboard | Landing page, new pages (graph, behavior, approvals, evaluation, incidents, reports), navigation, states | Not started (backend APIs ready) | Dashboard shows only backend data |
 | 7 — Evaluation Lab | MCPBench-Security dataset (50–100 scenarios, splits), 5 baselines, metrics, exports, UI | In progress (backend/CLI done; dashboard page pending) | Experiments reproducible via documented commands |
 | 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized policy replay, UI | In progress (backend/API done; dashboard page pending) | Synthetic incident investigated and safely replayed |
 | 9 — Testing & Hardening | Backend tests for new modules, frontend tests, lint, security scans, coverage | In progress | Critical workflows pass automated tests; limits documented |
@@ -210,17 +210,87 @@ cycle started (imported as git commit `091899a`):
   current policy combinations, viewer-policy block, removed-registry fail-closed and
   missing-snapshot skip, summary and OpenAPI contract.
 
+### Phase 8b — Reports, models, fail-closed sandbox and health components (done backend)
+
+- **Reports** (`backend/app/services/reports.py`, `backend/app/api/routers/reports.py`,
+  prefix `/reports`, OpenAPI tag `Reports`): `GET /reports` catalog and
+  `GET /reports/{report_type}` for `executive`, `incidents` and `evaluations` with
+  `format=json|markdown|csv`. Reports aggregate only recorded database state on demand
+  (nothing persisted): executive traffic window (hours 1–720, default 24) with
+  decision/risk/origin/category breakdowns, all-time incident/threat/alert/approval
+  counts, control counts, behavior totals, dataset summary, latest persisted test-split
+  `full_mcpguard` run and deterministic observations; incidents summary plus bounded
+  newest-first register (`limit` 1–500, default 200) with evidence/replay counts;
+  evaluations latest completed run per `(split, baseline)` with target checks and empty
+  state. JSON returns the payload; Markdown/CSV return attachments with
+  `Content-Disposition`, `Cache-Control: no-store`, `X-MCPGuard-Report-Type`,
+  `X-MCPGuard-Report-Format`, optional `X-MCPGuard-Report-Rows`; CSV has a UTF-8 BOM
+  and `lineterminator="\n"`. Executive CSV is rejected with `422`. Exports are audited
+  as `report.export` (format, row/limit/hours, generation time — never report bodies).
+- **Models** (`backend/app/services/model_registry.py`, `backend/app/api/routers/models.py`,
+  prefix `/models`, tag `Models`): read-only `GET /models`, `/models/semantic`,
+  `/models/behavior` (`version_limit` 1–200) and `/models/versions` (`model_type`,
+  `limit` 1–200). Semantic info comes from the loaded detector metadata and
+  `semantic_classifier_v1.meta.json` with `SEM-001` action policy, SHA-256 comparison
+  and repository-relative artifact path; missing artifacts report `available: false`.
+  Behavior info reports `hybrid_iforest_deviation_v1`, `iforest-v1.1.0`, thresholds,
+  causal feature names, profile/drift counts and version rows with recomputed artifact
+  integrity (path traversal outside `MODEL_DIR` treated as missing). Inventory includes
+  latest test/full_mcpguard evaluation highlight and notes. RBAC `models:read` (all
+  roles).
+- **Fail-closed Docker sandbox** (`backend/app/services/sandbox.py`,
+  `backend/app/api/routers/sandbox.py`, prefix `/sandbox`, tag `Sandbox`):
+  `GET /sandbox/status?fresh=` (`sandbox:read`) with cached Docker probe (10 s TTL;
+  `clear_docker_probe_cache()` for tests), CLI/daemon/image checks, limits, notes and
+  explicit `reason`; `execution_available` requires `SANDBOX_ENABLED=true`, reachable
+  daemon and an image already present locally (no automatic pulls). `POST
+  /sandbox/execute` (`sandbox:execute`, administrators only via `*`; other roles 403)
+  returns `503` with "No code was executed." and writes no audit when unavailable.
+  Available path (mocked in tests; not verified against live Docker here) sends code on
+  stdin to `docker run --rm --name ... --network none --memory ... --cpus ...
+  --pids-limit ... --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL
+  --security-opt no-new-privileges --user 65534:65534 -i <image> python -I -`; timeout
+  is clamped to `SANDBOX_TIMEOUT_SECONDS`, on expiry the CLI is killed and best-effort
+  `docker kill` runs; output capped at 16,000 chars per stream; real attempts audit
+  `sandbox.execute` with code SHA-256/bytes/timeout/exit/duration/image (never code or
+  output). `SandboxRuntimeError` spawn failures return `503` and audit `outcome:
+  "failure"`.
+- **Health enrichment** (`backend/app/api/routers/health.py`): additive best-effort
+  `components` with `semantic_classifier`, `behavior_models` counts, `graph`
+  (`backend`, `neo4j_configured`), `sandbox` (`enabled`, `execution_available`,
+  `fail_closed`, `reason`) and `evaluation` dataset summary; optional-component
+  failures are reported inside `components` without failing liveness and stack traces
+  are never leaked. Existing health fields unchanged.
+- **Tests** (`backend/tests/test_reports_models_sandbox.py`): 12 tests covering
+  report RBAC/anonymous 401/legacy alias/validation/executive CSV 422, executive
+  before/after deltas with window exclusion, DB-matched controls/behavior/evaluation
+  highlight, incident current-state transitions, Markdown/CSV exports, audit content
+  (no bodies), CSV quoting/pipe escaping/BOM, truncation, evaluation latest-run map
+  and export auditing, isolated in-memory empty states and renderer error paths,
+  models inventory/semantic/behavior/versions with relative paths and DB-matched
+  counts, artifact tamper/missing/path-traversal and unavailable-semantic unit cases,
+  sandbox no-CLI probes, hardened Docker argv (code never in argv), fail-closed status,
+  execute RBAC 403 for non-admins, 503 unavailable with no audit, mocked available
+  execution with timeout clamping/default and audit redaction, runtime failure audit,
+  health components and graceful degradation.
+- **Docs**: `docs/API.md` updated with Health `components`, Reports, Models, Sandbox,
+  audit actions and `422`/`503` error rows.
+
 ### Verification snapshot
 
-- `pytest backend/tests -q` → **70 passed** in 70.27s (includes graph 12, behavior 8,
-  benchmark 13, lab 1, incidents 10).
+- `pytest backend/tests -q` → **82 passed** in 105.62s (includes graph 12, behavior 8,
+  benchmark 13, lab 1, incidents 10, reports/models/sandbox/health 12).
 - `ruff check backend/app backend/tests scripts evaluation/experiments/run_benchmark.py evaluation/datasets/build_mcpbench_security.py` → clean.
+- Sandbox live execution path remains unverified (no Docker in environment); tests
+  mock `probe_docker`/`probe_image`/`run_sandbox` only and never execute code.
 - No behavior artifacts left under `models/` after test teardown.
 
 ### Next
 
-- Reports, models and sandbox (fail-closed) routers; health enrichments.
 - Frontend landing + new dashboard pages (graph, behavior, evaluation lab, incidents,
-  reports, approvals, settings risk fields), states, Vitest/Playwright tests.
-- Docs (research report, model cards, ADRs, threat model, API ref, portfolio deliverables).
-- Mock MCP servers + demo workflow; security scans and coverage report; commit hygiene.
+  reports, models, approvals, settings risk fields), navigation, states,
+  Vitest/Playwright tests; move dashboard overview to `/overview` and make `/` public.
+- Docs (research report, model cards, ADRs, threat model, ER diagram, incident response,
+  disclosure, portfolio deliverables).
+- Mock MCP servers + demo workflow; security scans (Bandit/Semgrep) and coverage
+  report; CI workflow verification; commit hygiene.
