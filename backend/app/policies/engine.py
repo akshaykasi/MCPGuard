@@ -13,7 +13,7 @@ from typing import Any
 from app.models import McpServer, McpTool, SecurityPolicy
 from app.security.models import ClientIdentity, PolicyMatch, PolicyOutcome
 from app.security.sanitizer import mask_sensitive_text
-from app.security.types import is_destructive_tool, is_read_only_tool
+from app.security.types import is_read_only_tool
 from app.security.utils import flatten_text, truncate
 from app.services.rate_limiter import SlidingWindowCounter
 
@@ -58,7 +58,6 @@ class PolicyEngine:
         policies: list[SecurityPolicy],
         context: PolicyEvaluationContext,
     ) -> PolicyOutcome:
-        actor = context.client
         server = context.server
         tool = context.tool
         arguments = context.arguments or {}

@@ -60,6 +60,25 @@ class Settings(BaseSettings):
     blocked_burst_threshold: int = 5
     failed_auth_threshold: int = 10
 
+    # Local ML model artifacts (semantic classifier, Isolation Forest baselines).
+    model_dir: str = str(PROJECT_ROOT / "models")
+
+    # Graph threat intelligence. NetworkX is always available; Neo4j sync is
+    # optional and only attempted when NEO4J_URI is configured.
+    graph_backend: str = "networkx"
+    neo4j_uri: str = ""
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = ""
+    neo4j_database: str = "neo4j"
+
+    # Docker sandbox runner (optional; fails closed when Docker is unavailable).
+    sandbox_enabled: bool = False
+    sandbox_image: str = "mcpguard-sandbox:local"
+    sandbox_timeout_seconds: int = 30
+    sandbox_memory_limit: str = "256m"
+    sandbox_cpu_limit: str = "0.5"
+    sandbox_pids_limit: int = 64
+
     @field_validator("jwt_secret")
     @classmethod
     def validate_secret(cls, value: str) -> str:
@@ -96,6 +115,18 @@ class Settings(BaseSettings):
         if not path.is_absolute():
             path = PROJECT_ROOT / path
         return str(path.resolve())
+
+    @field_validator("model_dir")
+    @classmethod
+    def resolve_model_dir(cls, value: str) -> str:
+        path = Path(value).expanduser()
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+        return str(path.resolve())
+
+    @property
+    def neo4j_configured(self) -> bool:
+        return bool(self.neo4j_uri.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

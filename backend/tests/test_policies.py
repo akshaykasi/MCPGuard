@@ -5,8 +5,6 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-import pytest
-
 from app.models import McpServer, McpTool, SecurityPolicy
 from app.policies.engine import PolicyEngine, PolicyEvaluationContext
 from app.security.models import ClientIdentity

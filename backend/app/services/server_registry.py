@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config import Settings
 from app.gateway.upstream import DiscoveryResult, UpstreamError, UpstreamMCPClient
@@ -115,7 +113,6 @@ async def sync_discovered_tools(
     discovery: DiscoveryResult,
     settings: Settings,
 ) -> list[SyncedTool]:
-    provider = UpstreamMCPClient(settings)
     baseline_rows = (
         await session.execute(
             select(ToolBaseline).where(
@@ -137,7 +134,6 @@ async def sync_discovered_tools(
         if not name:
             continue
         discovered_names.add(name)
-        metadata = _metadata_from_sdk(payload)
         fingerprint = fingerprint_tool(payload)
         qualified = f"{server.slug}__{name}"[:320]
         baseline = baselines.get(name)
@@ -207,12 +203,6 @@ async def sync_discovered_tools(
                 )
             elif baseline is None:
                 status = "pending_baseline"
-                existing_snapshot = {
-                    "name": tool.name,
-                    "description": tool.description,
-                    "inputSchema": tool.input_schema,
-                    "annotations": tool.annotations,
-                }
                 if fingerprint != tool.metadata_fingerprint:
                     tool.description = str(payload.get("description", ""))[:20_000]
                     tool.input_schema = payload.get("inputSchema") or {"type": "object", "properties": {}}

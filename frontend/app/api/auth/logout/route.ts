@@ -5,7 +5,7 @@ const SESSION_COOKIE = "mcpguard_access_token";
 
 export async function POST(request: NextRequest) {
   try {
-    await fetch(`${BACKEND_URL}/api/auth/logout`, {
+    await fetch(`${BACKEND_URL}/api/v1/auth/logout`, {
       method: "POST",
       headers: {
         Accept: "application/json",

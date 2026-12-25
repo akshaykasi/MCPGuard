@@ -18,9 +18,7 @@ from app.api.deps import client_ip, require_permission
 from app.api.pagination import (
     count_statement,
     ensure_utc,
-    page_meta,
     paginated,
-    pagination_query,
 )
 from app.api.serializers import iso_utc, serialize_event
 from app.database import get_db

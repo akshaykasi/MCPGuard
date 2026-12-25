@@ -14,7 +14,6 @@ import uuid
 from pathlib import Path
 
 import httpx
-import pytest
 import pytest_asyncio
 import uvicorn
 from sqlalchemy import select
@@ -46,10 +45,11 @@ if str(BACKEND_DIR) not in sys.path:
 if TEST_DB.exists():
     TEST_DB.unlink()
 
+from helpers import ADMIN_EMAIL, ADMIN_PASSWORD, login  # noqa: E402
+
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
 from app.models import Client, McpServer, McpTool  # noqa: E402
-from helpers import ADMIN_EMAIL, ADMIN_PASSWORD, login  # noqa: E402
 
 
 def free_port() -> int:

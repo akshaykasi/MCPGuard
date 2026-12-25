@@ -34,10 +34,12 @@ from app.api.routers import (
     policies,
     research,
     servers,
-    settings as settings_router,
     threats,
     tools,
     users,
+)
+from app.api.routers import (
+    settings as settings_router,
 )
 from app.config import settings
 from app.database import SessionLocal, engine, init_models
@@ -188,7 +190,11 @@ def create_app() -> FastAPI:
         alerts.router,
         detection_rules.router,
     ):
-        app.include_router(router, prefix="/api")
+        # Canonical versioned API. The unversioned /api alias is kept for
+        # backwards compatibility with existing clients and is hidden from the
+        # OpenAPI schema.
+        app.include_router(router, prefix="/api/v1")
+        app.include_router(router, prefix="/api", include_in_schema=False)
 
     app.mount("/mcp", gateway_middleware)
 

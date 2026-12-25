@@ -18,7 +18,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const { path } = await context.params;
   const encodedPath = path.map((segment) => encodeURIComponent(segment)).join("/");
   const search = new URL(request.url).search;
-  const target = `${BACKEND_URL}/api/${encodedPath}${search}`;
+  const target = `${BACKEND_URL}/api/v1/${encodedPath}${search}`;
 
   const headers = new Headers();
   for (const [key, value] of request.headers.entries()) {

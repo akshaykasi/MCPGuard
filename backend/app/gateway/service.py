@@ -12,20 +12,17 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Any
 
 import jsonschema
 from mcp import types
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config import Settings
 from app.database import SessionLocal
 from app.gateway.pipeline import EvaluationBundle, ResponseEvaluation, SecurityPipeline
 from app.gateway.upstream import (
-    ToolCallResult,
     UpstreamError,
     UpstreamMCPClient,
     UpstreamTimeout,
@@ -37,7 +34,6 @@ from app.security.sanitizer import mask_sensitive_text, sanitize_error, sanitize
 from app.services.approvals import consume_approval, create_or_get_pending_approval
 from app.services.events import SecurityEventRecorder
 from app.services.rate_limiter import SlidingWindowCounter
-from app.services.settings_service import get_security_config
 
 logger = logging.getLogger("mcpguard.gateway")
 
@@ -187,7 +183,7 @@ class GatewayService:
                     arguments=arguments,
                     data_origin=data_origin,
                 )
-            except Exception as exc:
+            except Exception:
                 logger.exception("Security evaluation failed closed for tool call")
                 return GatewayCallOutcome(
                     result=_error_result("MCPGuard could not evaluate this request. The call was not forwarded."),

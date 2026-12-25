@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import uuid
 
-from app.security.auth import TokenError, consume_ws_ticket, create_ws_ticket
-from app.config import settings
-
 from helpers import ADMIN_EMAIL, ADMIN_PASSWORD, login
+
+from app.config import settings
+from app.security.auth import TokenError, consume_ws_ticket, create_ws_ticket
 
 
 async def test_login_returns_user_and_httponly_cookie(http_client):

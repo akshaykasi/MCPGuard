@@ -10,11 +10,11 @@ from __future__ import annotations
 from typing import Any
 
 from app.security.models import (
+    SEVERITY_WEIGHTS,
     Finding,
     PolicyOutcome,
     RequestEvaluation,
     RiskLevel,
-    SEVERITY_WEIGHTS,
 )
 
 DEFAULT_WEIGHTS = {

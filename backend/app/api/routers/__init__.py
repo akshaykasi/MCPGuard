@@ -13,10 +13,12 @@ from app.api.routers import (
     policies,
     research,
     servers,
-    settings as settings_router,
     threats,
     tools,
     users,
+)
+from app.api.routers import (
+    settings as settings_router,
 )
 
 __all__ = [

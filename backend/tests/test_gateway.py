@@ -12,10 +12,9 @@ import uuid
 from contextlib import asynccontextmanager
 
 import httpx
+from helpers import DEMO_KEY
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-
-from helpers import DEMO_KEY
 
 APPROVAL_RE = re.compile(r"Approval request:\s*([0-9a-f-]{36})", re.IGNORECASE)
 

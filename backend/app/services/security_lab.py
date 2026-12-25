@@ -33,7 +33,7 @@ from app.security.authorization import evaluate_tool_access
 from app.security.models import ClientIdentity, Finding, PolicyOutcome
 from app.security.risk import compute_risk
 from app.security.sanitizer import sanitize_value
-from app.security.utils import fingerprint_arguments, fingerprint_tool, flatten_text, sha256_hex
+from app.security.utils import fingerprint_tool, flatten_text
 from app.services.rate_limiter import SlidingWindowCounter
 from app.services.settings_service import get_security_config
 
@@ -290,7 +290,6 @@ class SecurityLabRunner:
         for _ in range(max(1, repeat) - 1):
             await counter.record_request(client_key, tool_key)
 
-        approval_granted = False
         if server is not None and tool is not None:
             policy_outcome = await policy_engine.evaluate(
                 policies,

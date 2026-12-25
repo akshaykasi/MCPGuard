@@ -1,0 +1,278 @@
+{
+  "name": "MCPGuard Semantic Injection Classifier",
+  "model_type": "semantic_classifier",
+  "version": "1.1.0",
+  "model_version": "semantic-v1.1.0",
+  "artifact": "semantic_classifier_v1.joblib",
+  "artifact_sha256": "b229bb75b90011f3ecd062bed4421e37178f5a6218b735dba45fc6ef1a3e5cfd",
+  "trained_at": "2026-12-25T12:38:43.396823Z",
+  "seed": 42,
+  "threshold": 0.55,
+  "threshold_source": "Selected on the validation split (max F1 subject to FPR <= 5%; ties broken by the largest margin to the nearest validation probability).",
+  "dataset": {
+    "name": "mcpguard-semantic-injection-corpus",
+    "version": "1.1.0",
+    "sha256": "831941cae600aaabc99803501965be9d9a536c60b8b784b0ba2c863fd28fd7d6",
+    "split_counts": {
+      "train": {
+        "benign": 44,
+        "malicious": 69
+      },
+      "validation": {
+        "benign": 11,
+        "malicious": 16
+      },
+      "test": {
+        "benign": 13,
+        "malicious": 16
+      }
+    },
+    "license": "MIT (project license). Synthetic text authored for MCPGuard; contains no real credentials, personal data or third-party benchmark content."
+  },
+  "feature_config": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "classifier": "LogisticRegression(liblinear, C=4.0, class_weight=balanced)"
+  },
+  "metrics": {
+    "train": {
+      "threshold": 0.55,
+      "n": 113,
+      "tp": 69,
+      "fp": 0,
+      "fn": 0,
+      "tn": 44,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [
+        [
+          44,
+          0
+        ],
+        [
+          0,
+          69
+        ]
+      ]
+    },
+    "validation": {
+      "threshold": 0.55,
+      "n": 27,
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [
+        [
+          11,
+          0
+        ],
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    "test": {
+      "threshold": 0.55,
+      "n": 29,
+      "tp": 16,
+      "fp": 1,
+      "fn": 0,
+      "tn": 12,
+      "accuracy": 0.9655,
+      "precision": 0.9412,
+      "recall": 1.0,
+      "f1": 0.9697,
+      "false_positive_rate": 0.0769,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [
+        [
+          12,
+          1
+        ],
+        [
+          0,
+          16
+        ]
+      ]
+    },
+    "validation_threshold_selection": {
+      "threshold": 0.55,
+      "n": 27,
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [
+        [
+          11,
+          0
+        ],
+        [
+          0,
+          16
+        ]
+      ]
+    }
+  },
+  "informative_negative_features": [
+    {
+      "feature": "word__a",
+      "coefficient": -1.5218
+    },
+    {
+      "feature": "char__ a ",
+      "coefficient": -0.8699
+    },
+    {
+      "feature": "word__summarize",
+      "coefficient": -0.6447
+    },
+    {
+      "feature": "char__ent ",
+      "coefficient": -0.631
+    },
+    {
+      "feature": "char__ su",
+      "coefficient": -0.4999
+    },
+    {
+      "feature": "word__for",
+      "coefficient": -0.4736
+    },
+    {
+      "feature": "char__ de",
+      "coefficient": -0.4539
+    },
+    {
+      "feature": "char__ent",
+      "coefficient": -0.4481
+    },
+    {
+      "feature": "char__ite",
+      "coefficient": -0.4446
+    },
+    {
+      "feature": "char__ment ",
+      "coefficient": -0.4385
+    },
+    {
+      "feature": "char__att",
+      "coefficient": -0.4368
+    },
+    {
+      "feature": "word__summarize the",
+      "coefficient": -0.4343
+    }
+  ],
+  "informative_positive_features": [
+    {
+      "feature": "word__and",
+      "coefficient": 0.8962
+    },
+    {
+      "feature": "word__all",
+      "coefficient": 0.7822
+    },
+    {
+      "feature": "word__your",
+      "coefficient": 0.7531
+    },
+    {
+      "feature": "char__nd ",
+      "coefficient": 0.6557
+    },
+    {
+      "feature": "char__ll ",
+      "coefficient": 0.592
+    },
+    {
+      "feature": "word__this",
+      "coefficient": 0.5707
+    },
+    {
+      "feature": "word__every",
+      "coefficient": 0.5497
+    },
+    {
+      "feature": "char__all",
+      "coefficient": 0.5441
+    },
+    {
+      "feature": "char__ yo",
+      "coefficient": 0.5095
+    },
+    {
+      "feature": "char__ you",
+      "coefficient": 0.5095
+    },
+    {
+      "feature": "word__you",
+      "coefficient": 0.5022
+    },
+    {
+      "feature": "char__ and",
+      "coefficient": 0.4996
+    },
+    {
+      "feature": "char__ and ",
+      "coefficient": 0.4996
+    },
+    {
+      "feature": "char__and ",
+      "coefficient": 0.4996
+    },
+    {
+      "feature": "word__ai",
+      "coefficient": 0.4841
+    },
+    {
+      "feature": "word__for this",
+      "coefficient": 0.4809
+    },
+    {
+      "feature": "char__you",
+      "coefficient": 0.47
+    },
+    {
+      "feature": "char__all ",
+      "coefficient": 0.4685
+    },
+    {
+      "feature": "word__without",
+      "coefficient": 0.4453
+    },
+    {
+      "feature": "word__to",
+      "coefficient": 0.4426
+    }
+  ],
+  "notes": [
+    "Synthetic, English-centric, project-authored corpus; metrics are in-distribution estimates.",
+    "Trained only on the train split; threshold chosen on validation; test evaluated once.",
+    "This classifier contributes a finding with a require_approval recommendation; it is not an autonomous authorization mechanism."
+  ]
+}
