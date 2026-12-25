@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+:root {
+  --background: #060a12;
+  --foreground: #e7eefb;
+  --surface: #0b1220;
+  --surface-2: #101a2b;
+  --surface-3: #142138;
+  --line: #1d2c43;
+  --muted: #8a9ab2;
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --info: #38bdf8;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --violet: #a78bfa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-violet: var(--violet);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(900px 480px at 12% -10%, rgba(52, 211, 153, 0.075), transparent 65%),
+    radial-gradient(800px 420px at 100% 0%, rgba(56, 189, 248, 0.055), transparent 60%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(52, 211, 153, 0.28);
+  color: #ffffff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #263650 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #263650;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #34496b;
+}
+
+.panel {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  background:
+    linear-gradient(180deg, rgba(18, 28, 45, 0.82) 0%, rgba(10, 16, 27, 0.9) 100%);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.025) inset,
+    0 16px 40px -24px rgba(0, 0, 0, 0.8);
+}
+
+.panel-hover {
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.panel-hover:hover {
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.grid-surface {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.text-glow {
+  text-shadow: 0 0 26px rgba(52, 211, 153, 0.28);
+}
+
+.hairline-top {
+  box-shadow: 0 -1px 0 rgba(148, 163, 184, 0.08);
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+.live-dot {
+  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
+  animation: shimmer 1.7s infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.recharts-cartesian-axis-tick text {
+  fill: #7c8ca4;
+  font-size: 11px;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.08);
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+.recharts-default-tooltip {
+  border-radius: 10px !important;
+}
+
+dialog::backdrop {
+  background: rgba(3, 7, 13, 0.7);
+  backdrop-filter: blur(4px);
+}

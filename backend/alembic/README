@@ -1,0 +1,10 @@
+Alembic migration environment for MCPGuard.
+
+The baseline revision in ``versions/`` matches ``app.models.entities``. Generate
+future revisions from the backend directory with a disposable database:
+
+    $env:ALEMBIC_DATABASE_URL = "sqlite+aiosqlite:///./.tmp_alembic.db"
+    ..\\.venv\\Scripts\\python.exe -m alembic revision --autogenerate -m "describe change"
+
+Review every generated migration before applying it. Never point autogenerate at
+a production database you have not backed up.

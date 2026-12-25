@@ -1,0 +1,5 @@
+MCPGuard Research Sandbox
+
+This directory contains synthetic data only. File reads through the research MCP
+server are confined to this folder. Do not place production credentials or real
+personal information here.
