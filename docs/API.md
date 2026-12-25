@@ -81,9 +81,9 @@ invalidates the old one immediately.
 | Role | Permissions |
 | --- | --- |
 | `administrator` | `*` (all routes). |
-| `security_analyst` | Dashboard/events/threats read, threat triage, policy read/evaluate, approvals read/decide, audit read, research read, lab run, servers/tools/clients read. |
-| `developer` | Dashboard/events/threats read, policy read/evaluate, research read, lab run, servers/tools/approvals/clients read. |
-| `viewer` | Dashboard/events/threats/policies/research/servers/tools read only. |
+| `security_analyst` | Dashboard/events/threats read, threat triage, policy read/evaluate, approvals read/decide, audit read, research read, lab run, servers/tools/clients read, graph/behavior/evaluations/incidents read, behavior write, evaluations write, incident write and replay, reports/models/sandbox read. |
+| `developer` | Dashboard/events/threats read, policy read/evaluate, research read, lab run, servers/tools/approvals/clients read, graph/behavior/evaluations/incidents read, evaluations write, reports/models/sandbox read. |
+| `viewer` | Dashboard/events/threats/policies/research/servers/tools/approvals/graph/behavior/evaluations/incidents/reports/models/sandbox read only. |
 
 Permission failures return `403`; missing or invalid credentials return `401`.
 
@@ -163,6 +163,44 @@ Triage body:
 
 Threats aggregate repeated findings by rule/server/tool/client while open or
 investigating. They survive retention deletion of their sample request event.
+
+### Threat graph
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/graph` | `graph:read` |
+| GET | `/api/graph/neo4j/status` | `graph:read` |
+| GET | `/api/graph/nodes/{node_id}` | `graph:read` |
+| POST | `/api/graph/analyze` | `graph:read` |
+| POST | `/api/graph/sync` | `policies:write` |
+
+`GET /api/graph` projects recorded request events into a NetworkX-backed node/edge
+document (clients, servers, tools, resource classes and sequence edges) with causal
+findings `GRP-001`..`GRP-004`. Filters: `limit` (10–1500) and `data_origin`
+(`live|security_lab|evaluation|benchmark`). Findings include node and edge paths.
+`POST /api/graph/analyze` is a dry run that appends a synthetic call to the sequence
+without persisting an event. `POST /api/graph/sync` pushes the projection to Neo4j
+only when configured and returns `503` otherwise (audited `graph.sync`).
+
+### Behavioral analytics
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/behavior/overview` | `behavior:read` |
+| GET | `/api/behavior/subjects` | `behavior:read` |
+| GET | `/api/behavior/profiles` | `behavior:read` |
+| GET | `/api/behavior/profiles/{subject_id}` | `behavior:read` |
+| GET | `/api/behavior/assessments` | `behavior:read` |
+| POST | `/api/behavior/train` | `behavior:write` |
+| POST | `/api/behavior/score` | `behavior:read` |
+
+Profiles are per-client Isolation Forest baselines (`iforest-v1.1.0-...`, scoring
+schema `hybrid_iforest_deviation_v1`) trained only from live, allowed, completed
+request events in the last 30 days (minimum 20 events). `POST /train` trains or
+refreshes selected subjects and is audited; `POST /score` is a dry run that persists
+nothing. The `BEH-001` finding never blocks alone (monitor below 0.85, high /
+require_approval at ≥ 0.85). A missing or tampered model artifact degrades to the
+`cold_start` state rather than failing open.
 
 ### MCP servers
 
@@ -298,6 +336,87 @@ the execution window from the decision time. Consumption is atomic and single-us
 replaying the same approved call returns a block and an `approval_invalid` event.
 A response cannot be interactively approved — high-risk responses are withheld.
 
+### Incidents
+
+| Method | Path | Permission | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/incidents` | `incidents:read` | Filters: `status`, `severity`, `category`, `assigned_to`, `q`; paginated (`page`, `page_size`). |
+| GET | `/api/incidents/summary` | `incidents:read` | Counts by status/severity, active counts and replay totals. |
+| POST | `/api/incidents` | `incidents:write` | Create an incident (201, audited `incident.create`). |
+| GET | `/api/incidents/{incident_id}` | `incidents:read` | Detail with embedded `evidence` and synthesized `timeline`. |
+| PATCH | `/api/incidents/{incident_id}` | `incidents:write` | Update title/description/severity/status/assignee/resolution (audited `incident.update` when fields change). |
+| POST | `/api/incidents/{incident_id}/evidence` | `incidents:write` | Add note, evidence, timeline, control or linked request event (201, audited `incident.evidence.add`). |
+| GET | `/api/incidents/{incident_id}/evidence` | `incidents:read` | List evidence; optional `evidence_type` filter. |
+| GET | `/api/incidents/{incident_id}/timeline` | `incidents:read` | Chronological timeline synthesized from creation + evidence records. |
+| POST | `/api/incidents/{incident_id}/replay` | `incidents:replay` | Sanitized in-memory replay of linked request events (audited `incident.replay`). |
+
+Create body: `title` (3–250 chars), `description`, `severity`
+(`low|medium|high|critical`), `category`, optional `assigned_to` (must be an active
+dashboard user) and `related_event_ids` (≤ 50 existing request event UUIDs; duplicates
+are linked once). New incidents start `status: "open"`, `source: "manual"`,
+`data_origin: "live"`; `risk_score` is the maximum recorded risk score of linked events.
+Title, description, category, evidence titles/summaries and structured evidence data are
+sanitized before persistence (secrets, emails and PII redacted).
+
+Linking a request event captures a control snapshot in the evidence record:
+`event_snapshot` (sanitized event detail plus `client_pk`), `policy_snapshot` (enabled
+policies at capture time), `config_snapshot` (`risk_weights`, `thresholds`,
+`semantic_threshold`), `captured_at` and `snapshot_meta` (`snapshot_policy_count`,
+`event_sha256`). Server-generated snapshot keys override caller-supplied keys; the
+snapshot is not passed through generic text sanitization so policy regexes remain
+replayable. Evidence `data` is capped at 64 KiB after sanitization.
+
+Update body fields are optional, but `title`, `description`, `severity`, `status` and
+`resolution_summary` cannot be `null` (`assigned_to: null` unassigns). Valid statuses:
+`open`, `investigating`, `contained`, `resolved`, `closed`. Every status change appends
+a `timeline` evidence record. Resolving or closing requires a non-blank
+`resolution_summary` (stored or supplied in the same request); entering `resolved` or
+`closed` sets `closed_at`, and reopening clears it. An empty update `{}` is a no-op with
+no audit or timeline entry.
+
+Evidence body: `evidence_type` (`note|request_event|evidence|timeline|control`;
+`replay` is reserved for replay reports), `title`, `summary`, `ref_id`, `data`.
+`request_event` evidence requires `ref_id` pointing to an existing request event (404
+otherwise) and captures a fresh snapshot; other types require a non-blank title. Notes
+and evidence are investigation records only — they never create gateway alerts, threats
+or approvals.
+
+**Sanitized in-memory replay.** `POST /replay` accepts an optional JSON body
+`{"use_snapshot_policies": true, "include_current_policies": false,
+"semantic_classifier_enabled": true}` (all fields optional; `{}` or no body uses the
+defaults). It re-evaluates every `request_event` evidence item's stored sanitized
+arguments in memory using the production pattern rules, optional local semantic
+classifier, current tool registry access checks (missing server/tool fails closed with
+`DET-100`), and the policy engine. Snapshot policies are reconstructed as detached
+in-memory objects; current policies are added only when requested, deduplicated by id.
+Rate-limit policies run against a fresh isolated in-memory counter seeded with one
+request. Snapshot risk weights/thresholds are used when the snapshot is available;
+otherwise the current configuration is used and reported as `"current"`. Missing
+snapshots with no live event are reported as `status: "skipped"`; an incident with no
+`request_event` evidence returns `422`.
+
+Top-level response: `incident_id`, `replay_id` (the persisted `replay` evidence id),
+`replayed_at`, `replay_count`, `last_replayed_at`, `mode`
+(`"sanitized_in_memory_replay"`), `replayed_by`, `options`, `upstream_called: false`,
+`gateway_state_changed: false`, `arguments_source`, `summary` (`events_total`,
+`events_replayed`, `events_skipped`, `decision_changed`, `decision_unchanged`,
+`original_decisions`, `replayed_decisions`, `transitions`, `risk_score_delta_total`),
+`results` and `notes`. Each result carries the original recorded decision/risk, the
+replayed decision/risk, findings, policy matches, six-factor `risk_breakdown`, ACL-only
+`authorization` (`allowed`, `failure`, `reasons`), `policy_context` (`snapshot_used`,
+`snapshot_available`, `snapshot_policy_count`, `current_policy_count`,
+`fallback_to_current`, `policy_sources`, `config_source`, `rate_limit_isolation`) and
+`semantic_classifier` usage metadata. The persisted replay evidence and timeline entry
+carry only the summary/options — not the per-event result payload.
+
+Replay never contacts an upstream MCP server, never consumes an approval, and never
+writes request events, threats, alerts, approvals, policy versions or rate-limit entries.
+It does persist the replay report as evidence, increments `replay_count`, updates
+`last_replayed_at` and writes one `incident.replay` audit entry. Because replay uses
+sanitized stored arguments, tool registry state, rules, tool baselines and the semantic
+classifier from the current environment, it is an analyst aid rather than a guarantee of
+the production decision. Results are not broadcast over WebSocket.
+
 ### Audit logs
 
 | Method | Path | Permission |
@@ -325,6 +444,30 @@ The run uses real detection/policy/risk code against an isolated in-memory regis
 mock responses. Results are `data_origin: "security_lab"` and never create request
 events, threats or WebSocket messages. A run with no matching active cases returns
 `409`.
+
+### Evaluation lab (MCPBench-Security)
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/api/evaluations/overview` | `evaluations:read` |
+| GET | `/api/evaluations/datasets` | `evaluations:read` |
+| GET | `/api/evaluations/dataset` | `evaluations:read` |
+| POST | `/api/evaluations/runs` | `evaluations:write` |
+| GET | `/api/evaluations/runs` | `evaluations:read` |
+| GET | `/api/evaluations/runs/{run_id}` | `evaluations:read` |
+| GET | `/api/evaluations/runs/{run_id}/export` | `evaluations:read` |
+
+The bundled dataset is MCPBench-Security `1.0.0` (80 authored scenarios, SHA-256
+verified against the manifest; a stored dataset whose hash does not match returns
+`409`). `GET /overview` accepts `split=train|validation|test|all`; `GET /dataset`
+persists the dataset lazily and accepts `split`, `limit` (1–200) and `offset`.
+`POST /runs` body: `{"split": "test", "baselines": ["full_mcpguard", ...]}` (baseline
+order: `rules_only`, `classifier_only`, `policies_classifier`,
+`policies_classifier_graph`, `full_mcpguard`); it runs the real benchmark harness,
+persists per-scenario results as `data_origin: "evaluation"` and audits
+`evaluation.run.create`. Run exports accept `format=json|csv|markdown` and audit
+`evaluation.run.export`. See `docs/BENCHMARK.md` for the committed test-split results
+and known failures.
 
 ### Research Analytics
 
@@ -480,9 +623,11 @@ messages receive `{"type": "ignored"}`. Lab results are never broadcast.
 
 ## Data origin
 
-`data_origin` is present on events and lab outputs. `live` means an actual gateway call
-or administrative action. `security_lab` means isolated synthetic evaluation. The API
-never invents `live` request, threat, alert or research records.
+`data_origin` is present on events, evaluation and lab outputs. `live` means an actual
+gateway call or administrative action. `security_lab` means isolated synthetic Security
+Lab evaluation; `evaluation` marks MCPBench-Security benchmark rows (which never create
+request events, threats or alerts). The API never invents `live` request, threat, alert
+or research records.
 
 ## Error status summary
 
@@ -492,11 +637,11 @@ never invents `live` request, threat, alert or research records.
 | 401 | Missing/invalid credential; expired session. |
 | 403 | Authenticated but lacks permission, or session bound to another credential. |
 | 404 | Resource not found. |
-| 409 | State conflict (expired/consumed approval, no lab cases, referenced policy). |
+| 409 | State conflict (expired/consumed approval, no lab cases, referenced policy, stored evaluation dataset hash mismatch). |
 | 422 | Validated input violates schema/limits; generic details only. |
 | 429 | Login throttling or gateway auth-failure burst. |
 | 500 | Unexpected server error; details remain in server logs. |
-| 503 | Backend/auth dependency unavailable or MCPGuard API unreachable from the proxy. |
+| 503 | Backend/auth dependency unavailable, MCPGuard API unreachable from the proxy, dataset unavailable, or Neo4j sync requested while unconfigured. |
 
 Inspect the live schema at <http://127.0.0.1:8000/openapi.json> for the authoritative
 current shape.

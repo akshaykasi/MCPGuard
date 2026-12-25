@@ -30,7 +30,7 @@ cycle started (imported as git commit `091899a`):
 | 5 — Behavioral Intelligence | Hybrid Isolation Forest + deviation evidence baseline, features, model versions, cold start, drift, API, dashboard | In progress (backend done) | Reproducible anomaly scores on held-out scenarios |
 | 6 — Enterprise Dashboard | Landing page, new pages (graph, behavior, approvals, evaluation, incidents, reports), navigation, states | Not started | Dashboard shows only backend data |
 | 7 — Evaluation Lab | MCPBench-Security dataset (50–100 scenarios, splits), 5 baselines, metrics, exports, UI | In progress (backend/CLI done; dashboard page pending) | Experiments reproducible via documented commands |
-| 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized policy replay, UI | Not started | Synthetic incident investigated and safely replayed |
+| 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized policy replay, UI | In progress (backend/API done; dashboard page pending) | Synthetic incident investigated and safely replayed |
 | 9 — Testing & Hardening | Backend tests for new modules, frontend tests, lint, security scans, coverage | In progress | Critical workflows pass automated tests; limits documented |
 | 10 — Deployment & Research | Docker/Compose updates, research report, dataset/model cards, ADRs, portfolio deliverables | Not started | Deployment verified or blockers documented |
 
@@ -162,16 +162,65 @@ cycle started (imported as git commit `091899a`):
   failure explanations, and the Evaluation API (RBAC, lazy persistence, run
   persistence, overview, detail, exports, audit, OpenAPI).
 
+### Phase 8 — Incident management and sanitized replay (backend/API done; dashboard page pending)
+
+- **Service** (`backend/app/services/incidents.py`): incident CRUD, evidence capture,
+  synthesized timeline and sanitized in-memory replay.
+  - Create links existing request events (deduplicated; unknown ids → 422), validates an
+    active assignee, sets `risk_score` to the maximum linked event score, and captures a
+    control snapshot per linked event: sanitized `event_snapshot`, enabled
+    `policy_snapshot` (detached documents, not text-sanitized so policy regexes stay
+    replayable), `config_snapshot` (`risk_weights`, `thresholds`, `semantic_threshold`),
+    `captured_at` and `snapshot_meta` (`snapshot_policy_count`, `event_sha256`).
+  - Evidence types `note|request_event|evidence|timeline|control` (`replay` is reserved
+    for replay reports). `request_event` requires `ref_id` (404 if unknown) and captures
+    a fresh snapshot; manual evidence requires a title and is sanitized; evidence `data`
+    is capped at 64 KiB after sanitization. Server snapshot keys override caller keys.
+  - Updates validate non-null fields, assignee and statuses (`open`, `investigating`,
+    `contained`, `resolved`, `closed`); every status change appends `timeline` evidence;
+    resolving/closing requires a non-blank `resolution_summary`, sets `closed_at` and
+    reopening clears it; `{}` is a no-op. Title, description, resolution and evidence
+    text/data are sanitized before persistence.
+  - Timeline = `incident_created` + evidence ordered by `(created_at, priority, id)`;
+    replay entries expose only summary/options.
+- **Sanitized replay** (`REPLAY_MODE="sanitized_in_memory_replay"`): re-evaluates every
+  linked `request_event`'s stored sanitized arguments in memory with production
+  `PatternRuleDetector`, optional local semantic classifier (`SEM-001` never blocks
+  alone), current registry ACL checks (`evaluate_tool_access`; removed server/tool fails
+  closed with `DET-100`), reconstructed snapshot policies plus optional current policies
+  (deduplicated by id), a fresh isolated `SlidingWindowCounter` seeded with one request,
+  and `compute_risk` with snapshot weights/thresholds when available. Options:
+  `use_snapshot_policies` (default true), `include_current_policies` (default false),
+  `semantic_classifier_enabled` (default true). Missing snapshot and no live event →
+  result `status: "skipped"`. Report persists as `replay` evidence plus `replay_count`,
+  `last_replayed_at` and one audit row; no RequestEvent, ThreatEvent, SecurityAlert,
+  ApprovalRequest, PolicyVersion or rate-limit state is created and no upstream is called.
+- **API** (`backend/app/api/routers/incidents.py`, prefix `/incidents`, OpenAPI tag
+  `Incidents`): `GET /incidents`, `GET /incidents/summary`, `POST /incidents` (201),
+  `GET /incidents/{id}`, `PATCH /incidents/{id}`, `POST /incidents/{id}/evidence` (201),
+  `GET /incidents/{id}/evidence`, `GET /incidents/{id}/timeline`,
+  `POST /incidents/{id}/replay` (200). RBAC `incidents:read` / `incidents:write` /
+  `incidents:replay`; audit actions `incident.create`, `incident.update`,
+  `incident.evidence.add`, `incident.replay`. Documented in `docs/API.md`.
+- **Tests** (`backend/tests/test_incidents.py`): 10 tests covering RBAC, CRUD, filters,
+  pagination, sanitization, snapshot capture, validation/404/422 paths, duplicate event
+  linking, status workflow/ownership/timeline/audit, replay requirement for linked
+  events, missed-injection replay with no gateway side effects (row counts before/after,
+  repeated replay), semantic toggle (`SEM-001` only → require_approval), snapshot vs
+  current policy combinations, viewer-policy block, removed-registry fail-closed and
+  missing-snapshot skip, summary and OpenAPI contract.
+
 ### Verification snapshot
 
-- `pytest backend/tests -q` → **60 passed** (includes graph 12, behavior 8, benchmark 13, lab 1).
+- `pytest backend/tests -q` → **70 passed** in 70.27s (includes graph 12, behavior 8,
+  benchmark 13, lab 1, incidents 10).
 - `ruff check backend/app backend/tests scripts evaluation/experiments/run_benchmark.py evaluation/datasets/build_mcpbench_security.py` → clean.
 - No behavior artifacts left under `models/` after test teardown.
 
 ### Next
 
-- Incidents + sanitized replay, reports, models, sandbox (fail-closed) routers.
+- Reports, models and sandbox (fail-closed) routers; health enrichments.
 - Frontend landing + new dashboard pages (graph, behavior, evaluation lab, incidents,
-  reports), states, Vitest/Playwright tests.
+  reports, approvals, settings risk fields), states, Vitest/Playwright tests.
 - Docs (research report, model cards, ADRs, threat model, API ref, portfolio deliverables).
 - Mock MCP servers + demo workflow; security scans and coverage report; commit hygiene.
