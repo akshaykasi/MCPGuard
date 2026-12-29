@@ -82,7 +82,7 @@ METHODOLOGY: dict[str, str] = {
 
 NOTES: list[str] = [
     "MCPBench-Security is a small, authored, English-centric synthetic benchmark; results are indicative, not production guarantees.",
-    "The semantic classifier was developed against a separate 40-item held-out test set and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).",
+    "The semantic classifier was trained and evaluated on a separate synthetic corpus (169 items, 113/27/29 train/validation/test) and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).",
     "Test-split metrics are reported for all baselines regardless of whether proposed targets are met.",
     "Behavioral baselines in full_mcpguard are fitted per scenario on that scenario's causal allowed history in untimed preparation; this measures scoring behavior, not the full online training lifecycle.",
 ]

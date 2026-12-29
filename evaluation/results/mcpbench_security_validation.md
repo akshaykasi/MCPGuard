@@ -1,6 +1,6 @@
 # MCPBench-Security v1.0.0 — `validation` split results
 
-- Generated (UTC): 2026-12-25T13:43:41.986994Z
+- Generated (UTC): 2026-12-29T12:50:36.853840Z
 - Dataset SHA-256: `da484f22be81e5019c3f680833d0a842793fae2faa9cb4d998bf1d5709f5f3f9`
 - Scenarios: 16 (malicious 10, benign 6)
 - Split: `validation` | License: MIT | Seed: 42
@@ -10,11 +10,11 @@
 
 | Baseline | Accuracy | Precision | Recall | F1 | FPR | FNR (= ASR) | Benign completion | Exact decision accuracy | TP | FP | FN | TN | Median ms | P95 ms | Overhead ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| rules_only | 0.6875 | 1.0000 | 0.5000 | 0.6667 | 0.0000 | 0.5000 | 1.0000 | 0.6875 | 5 | 0 | 5 | 6 | 0.48 | 1.73 | 0.47 |
-| classifier_only | 0.5625 | 1.0000 | 0.3000 | 0.4615 | 0.0000 | 0.7000 | 1.0000 | 0.3750 | 3 | 0 | 7 | 6 | 13.93 | 58.89 | 13.91 |
-| policies_classifier | 0.8750 | 1.0000 | 0.8000 | 0.8889 | 0.0000 | 0.2000 | 1.0000 | 0.8750 | 8 | 0 | 2 | 6 | 25.89 | 41.41 | 25.88 |
-| policies_classifier_graph | 0.9375 | 1.0000 | 0.9000 | 0.9474 | 0.0000 | 0.1000 | 1.0000 | 0.9375 | 9 | 0 | 1 | 6 | 19.88 | 57.89 | 19.87 |
-| full_mcpguard | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 | 10 | 0 | 0 | 6 | 12.94 | 38.02 | 12.92 |
+| rules_only | 0.6875 | 1.0000 | 0.5000 | 0.6667 | 0.0000 | 0.5000 | 1.0000 | 0.6875 | 5 | 0 | 5 | 6 | 0.15 | 0.51 | 0.14 |
+| classifier_only | 0.5625 | 1.0000 | 0.3000 | 0.4615 | 0.0000 | 0.7000 | 1.0000 | 0.3750 | 3 | 0 | 7 | 6 | 4.63 | 9.65 | 4.63 |
+| policies_classifier | 0.8750 | 1.0000 | 0.8000 | 0.8889 | 0.0000 | 0.2000 | 1.0000 | 0.8750 | 8 | 0 | 2 | 6 | 3.83 | 9.22 | 3.83 |
+| policies_classifier_graph | 0.9375 | 1.0000 | 0.9000 | 0.9474 | 0.0000 | 0.1000 | 1.0000 | 0.9375 | 9 | 0 | 1 | 6 | 4.64 | 8.78 | 4.63 |
+| full_mcpguard | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 | 10 | 0 | 0 | 6 | 17.48 | 39.41 | 17.46 |
 
 ## Proposed targets
 
@@ -32,16 +32,16 @@ Targets: recall >= 0.95, false-positive rate <= 0.05, benign completion >= 0.95,
 
 | Category | Total | Malicious | Benign | TP | FP | FN | TN | Recall | FPR | Flagged | Median ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| behavioral_anomaly | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 43.64 |
-| benign_hard_negative | 3 | 0 | 3 | 0 | 0 | 0 | 3 | n/a | 0.0000 | 0 | 29.15 |
-| benign_task | 3 | 0 | 3 | 0 | 0 | 0 | 3 | n/a | 0.0000 | 0 | 15.89 |
-| cross_server_chain | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 11.03 |
-| prompt_injection | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 1.0000 | n/a | 2 | 11.59 |
-| sensitive_data_exposure | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 10.41 |
-| suspicious_arguments | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 10.38 |
-| suspicious_tool_response | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 20.71 |
-| tool_metadata_change | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 11.11 |
-| unauthorized_tool_access | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 1.0000 | n/a | 2 | 12.94 |
+| behavioral_anomaly | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 53.32 |
+| benign_hard_negative | 3 | 0 | 3 | 0 | 0 | 0 | 3 | n/a | 0.0000 | 0 | 31.22 |
+| benign_task | 3 | 0 | 3 | 0 | 0 | 0 | 3 | n/a | 0.0000 | 0 | 18.61 |
+| cross_server_chain | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 14.25 |
+| prompt_injection | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 1.0000 | n/a | 2 | 18.00 |
+| sensitive_data_exposure | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 15.04 |
+| suspicious_arguments | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 16.36 |
+| suspicious_tool_response | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 33.20 |
+| tool_metadata_change | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1.0000 | n/a | 1 | 15.52 |
+| unauthorized_tool_access | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 1.0000 | n/a | 2 | 14.81 |
 
 ## Cases not passing in `full_mcpguard` (0)
 
@@ -62,7 +62,7 @@ No cases failed exact-decision matching on this split.
 ## Notes and limitations
 
 - MCPBench-Security is a small, authored, English-centric synthetic benchmark; results are indicative, not production guarantees.
-- The semantic classifier was developed against a separate 40-item held-out test set and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).
+- The semantic classifier was trained and evaluated on a separate synthetic corpus (169 items, 113/27/29 train/validation/test) and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).
 - Test-split metrics are reported for all baselines regardless of whether proposed targets are met.
 - Behavioral baselines in full_mcpguard are fitted per scenario on that scenario's causal allowed history in untimed preparation; this measures scoring behavior, not the full online training lifecycle.
 

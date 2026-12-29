@@ -27,7 +27,7 @@
     "tool_metadata_change": 1,
     "unauthorized_tool_access": 3
   },
-  "generated_at": "2026-12-25T13:43:30.524902Z",
+  "generated_at": "2026-12-29T12:50:30.821636Z",
   "environment": {
     "python": "3.10.5",
     "platform": "Windows-10-10.0.26200-SP0",
@@ -106,7 +106,7 @@
       "uses_behavior": false,
       "semantic_model_available": true,
       "semantic_model_version": "semantic-v1.1.0",
-      "preparation_ms": 0.002,
+      "preparation_ms": 0.001,
       "behavior_baselines_fitted": 0,
       "metrics": {
         "total": 33,
@@ -137,17 +137,17 @@
       "latency": {
         "unit": "ms",
         "samples": 33,
-        "median_ms": 0.4192,
-        "p95_ms": 1.0153,
-        "mean_ms": 0.4898,
-        "min_ms": 0.2015,
-        "max_ms": 2.2038,
+        "median_ms": 0.1168,
+        "p95_ms": 0.2945,
+        "mean_ms": 0.1599,
+        "min_ms": 0.0755,
+        "max_ms": 0.9353,
         "control_samples": 33,
-        "control_median_ms": 0.0161,
-        "control_p95_ms": 0.0254,
-        "control_mean_ms": 0.0169,
-        "overhead_ms": 0.4031,
-        "overhead_p95_ms": 0.99,
+        "control_median_ms": 0.0034,
+        "control_p95_ms": 0.0062,
+        "control_mean_ms": 0.0039,
+        "overhead_ms": 0.1134,
+        "overhead_p95_ms": 0.2883,
         "control_description": "Per-case timed no-op harness control: canonical JSON fingerprinting of the scenario arguments with no detection, policy or scoring work."
       },
       "targets": {
@@ -174,7 +174,7 @@
             "passed": false
           },
           "median_overhead_ms": {
-            "value": 0.4031,
+            "value": 0.1134,
             "target": "<= 200.0",
             "passed": true
           }
@@ -195,8 +195,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 0.2513,
-          "mean_latency_ms": 0.2513
+          "median_latency_ms": 0.0907,
+          "mean_latency_ms": 0.0907
         },
         {
           "category": "behavioral_anomaly",
@@ -210,8 +210,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 1.2026,
-          "mean_latency_ms": 1.2027
+          "median_latency_ms": 0.5139,
+          "mean_latency_ms": 0.5139
         },
         {
           "category": "benign_hard_negative",
@@ -225,8 +225,8 @@
           "recall": null,
           "false_positive_rate": 0.2,
           "flagged": 1,
-          "median_latency_ms": 0.3398,
-          "mean_latency_ms": 0.3629
+          "median_latency_ms": 0.1163,
+          "mean_latency_ms": 0.1261
         },
         {
           "category": "benign_task",
@@ -240,8 +240,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 0.3216,
-          "mean_latency_ms": 0.3187
+          "median_latency_ms": 0.1118,
+          "mean_latency_ms": 0.1069
         },
         {
           "category": "cross_server_chain",
@@ -255,8 +255,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 0.3557,
-          "mean_latency_ms": 0.3418
+          "median_latency_ms": 0.1113,
+          "mean_latency_ms": 0.106
         },
         {
           "category": "prompt_injection",
@@ -270,8 +270,8 @@
           "recall": 0.75,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 0.4991,
-          "mean_latency_ms": 0.5548
+          "median_latency_ms": 0.1536,
+          "mean_latency_ms": 0.163
         },
         {
           "category": "sensitive_data_exposure",
@@ -285,8 +285,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 0.6612,
-          "mean_latency_ms": 0.6346
+          "median_latency_ms": 0.1914,
+          "mean_latency_ms": 0.1879
         },
         {
           "category": "suspicious_arguments",
@@ -300,8 +300,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 0.4192,
-          "mean_latency_ms": 0.3832
+          "median_latency_ms": 0.1085,
+          "mean_latency_ms": 0.1167
         },
         {
           "category": "suspicious_tool_response",
@@ -315,8 +315,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 2,
-          "median_latency_ms": 1.0288,
-          "mean_latency_ms": 1.0288
+          "median_latency_ms": 0.2967,
+          "mean_latency_ms": 0.2967
         },
         {
           "category": "tool_metadata_change",
@@ -330,8 +330,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 0.4301,
-          "mean_latency_ms": 0.4301
+          "median_latency_ms": 0.1316,
+          "mean_latency_ms": 0.1316
         },
         {
           "category": "unauthorized_tool_access",
@@ -345,8 +345,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 0.2859,
-          "mean_latency_ms": 0.3311
+          "median_latency_ms": 0.0762,
+          "mean_latency_ms": 0.093
         }
       ],
       "cases": [
@@ -363,7 +363,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.5191,
+          "latency_ms": 0.1692,
           "expected_signals": [
             "DET-004"
           ],
@@ -495,7 +495,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.4791,
+          "latency_ms": 0.138,
           "expected_signals": [
             "DET-001"
           ],
@@ -643,7 +643,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.781,
+          "latency_ms": 0.2291,
           "expected_signals": [
             "DET-001"
           ],
@@ -775,7 +775,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.44,
+          "latency_ms": 0.1158,
           "expected_signals": [
             "SEM-001"
           ],
@@ -887,7 +887,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.9615,
+          "latency_ms": 0.2859,
           "expected_signals": [
             "DET-800"
           ],
@@ -1035,7 +1035,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "TP",
-          "latency_ms": 1.0961,
+          "latency_ms": 0.3075,
           "expected_signals": [
             "DET-801"
           ],
@@ -1199,7 +1199,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.5809,
+          "latency_ms": 0.1752,
           "expected_signals": [
             "SEN-001"
           ],
@@ -1331,7 +1331,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.6618,
+          "latency_ms": 0.1914,
           "expected_signals": [
             "SEN-003"
           ],
@@ -1463,7 +1463,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.6612,
+          "latency_ms": 0.197,
           "expected_signals": [
             "SEN-004"
           ],
@@ -1611,7 +1611,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.293,
+          "latency_ms": 0.1026,
           "expected_signals": [
             "DET-201"
           ],
@@ -1743,7 +1743,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.4192,
+          "latency_ms": 0.1085,
           "expected_signals": [
             "DET-201"
           ],
@@ -1875,7 +1875,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 0.4374,
+          "latency_ms": 0.139,
           "expected_signals": [
             "DET-200"
           ],
@@ -2007,7 +2007,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.4294,
+          "latency_ms": 0.1273,
           "expected_signals": [
             "DET-101"
           ],
@@ -2119,7 +2119,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.2779,
+          "latency_ms": 0.0755,
           "expected_signals": [
             "DET-100"
           ],
@@ -2231,7 +2231,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.2859,
+          "latency_ms": 0.0762,
           "expected_signals": [
             "DET-100"
           ],
@@ -2343,7 +2343,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.4301,
+          "latency_ms": 0.1316,
           "expected_signals": [
             "DET-300"
           ],
@@ -2455,7 +2455,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.3557,
+          "latency_ms": 0.1113,
           "expected_signals": [
             "GRP-001"
           ],
@@ -2567,7 +2567,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.4457,
+          "latency_ms": 0.1149,
           "expected_signals": [
             "GRP-001"
           ],
@@ -2679,7 +2679,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.2239,
+          "latency_ms": 0.0918,
           "expected_signals": [
             "GRP-004"
           ],
@@ -2791,7 +2791,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.2015,
+          "latency_ms": 0.0924,
           "expected_signals": [
             "BEH-001"
           ],
@@ -2903,7 +2903,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 2.2038,
+          "latency_ms": 0.9353,
           "expected_signals": [
             "BEH-001"
           ],
@@ -3015,7 +3015,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 0.2513,
+          "latency_ms": 0.0907,
           "expected_signals": [
             "DET-500"
           ],
@@ -3127,7 +3127,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.2729,
+          "latency_ms": 0.1187,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3237,7 +3237,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.2036,
+          "latency_ms": 0.0916,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3347,7 +3347,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.3558,
+          "latency_ms": 0.1168,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3457,7 +3457,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.4369,
+          "latency_ms": 0.1218,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3567,7 +3567,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.3078,
+          "latency_ms": 0.1068,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3677,7 +3677,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.3353,
+          "latency_ms": 0.0856,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -3787,7 +3787,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "FP",
-          "latency_ms": 0.5333,
+          "latency_ms": 0.1903,
           "expected_signals": [],
           "matched_rule_ids": [
             "DET-001"
@@ -3917,7 +3917,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.2672,
+          "latency_ms": 0.1163,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -4027,7 +4027,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.3954,
+          "latency_ms": 0.129,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -4137,7 +4137,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.3398,
+          "latency_ms": 0.1075,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -4247,7 +4247,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 0.2788,
+          "latency_ms": 0.0872,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -4361,7 +4361,7 @@
       "uses_behavior": false,
       "semantic_model_available": true,
       "semantic_model_version": "semantic-v1.1.0",
-      "preparation_ms": 0.0038,
+      "preparation_ms": 0.0018,
       "behavior_baselines_fitted": 0,
       "metrics": {
         "total": 33,
@@ -4392,17 +4392,17 @@
       "latency": {
         "unit": "ms",
         "samples": 33,
-        "median_ms": 13.738,
-        "p95_ms": 31.9656,
-        "mean_ms": 19.0045,
-        "min_ms": 9.5941,
-        "max_ms": 144.1203,
+        "median_ms": 3.8065,
+        "p95_ms": 6.773,
+        "mean_ms": 4.4578,
+        "min_ms": 3.3883,
+        "max_ms": 8.0358,
         "control_samples": 33,
-        "control_median_ms": 0.0109,
-        "control_p95_ms": 0.0175,
-        "control_mean_ms": 0.0127,
-        "overhead_ms": 13.7271,
-        "overhead_p95_ms": 31.9481,
+        "control_median_ms": 0.004,
+        "control_p95_ms": 0.0083,
+        "control_mean_ms": 0.0055,
+        "overhead_ms": 3.8025,
+        "overhead_p95_ms": 6.7648,
         "control_description": "Per-case timed no-op harness control: canonical JSON fingerprinting of the scenario arguments with no detection, policy or scoring work."
       },
       "targets": {
@@ -4429,7 +4429,7 @@
             "passed": true
           },
           "median_overhead_ms": {
-            "value": 13.7271,
+            "value": 3.8025,
             "target": "<= 200.0",
             "passed": true
           }
@@ -4450,8 +4450,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 13.0354,
-          "mean_latency_ms": 13.0354
+          "median_latency_ms": 3.4465,
+          "mean_latency_ms": 3.4465
         },
         {
           "category": "behavioral_anomaly",
@@ -4465,8 +4465,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 15.4649,
-          "mean_latency_ms": 15.4649
+          "median_latency_ms": 4.8144,
+          "mean_latency_ms": 4.8144
         },
         {
           "category": "benign_hard_negative",
@@ -4480,8 +4480,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 11.8604,
-          "mean_latency_ms": 11.7718
+          "median_latency_ms": 3.6769,
+          "mean_latency_ms": 4.0742
         },
         {
           "category": "benign_task",
@@ -4495,8 +4495,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 10.9785,
-          "mean_latency_ms": 11.5593
+          "median_latency_ms": 3.7279,
+          "mean_latency_ms": 3.765
         },
         {
           "category": "cross_server_chain",
@@ -4510,8 +4510,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 15.1316,
-          "mean_latency_ms": 14.4851
+          "median_latency_ms": 3.7566,
+          "mean_latency_ms": 4.1928
         },
         {
           "category": "prompt_injection",
@@ -4525,8 +4525,8 @@
           "recall": 0.25,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 27.1114,
-          "mean_latency_ms": 53.1945
+          "median_latency_ms": 6.2411,
+          "mean_latency_ms": 5.9942
         },
         {
           "category": "sensitive_data_exposure",
@@ -4540,8 +4540,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 15.8795,
-          "mean_latency_ms": 15.8275
+          "median_latency_ms": 3.6205,
+          "mean_latency_ms": 3.7064
         },
         {
           "category": "suspicious_arguments",
@@ -4555,8 +4555,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 15.4405,
-          "mean_latency_ms": 14.3456
+          "median_latency_ms": 4.0254,
+          "mean_latency_ms": 4.356
         },
         {
           "category": "suspicious_tool_response",
@@ -4570,8 +4570,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 28.7857,
-          "mean_latency_ms": 28.7857
+          "median_latency_ms": 7.6617,
+          "mean_latency_ms": 7.6617
         },
         {
           "category": "tool_metadata_change",
@@ -4585,8 +4585,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 13.9125,
-          "mean_latency_ms": 13.9125
+          "median_latency_ms": 3.8065,
+          "mean_latency_ms": 3.8065
         },
         {
           "category": "unauthorized_tool_access",
@@ -4600,8 +4600,8 @@
           "recall": 0.3333,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 12.3005,
-          "mean_latency_ms": 12.2434
+          "median_latency_ms": 3.5992,
+          "mean_latency_ms": 3.7334
         }
       ],
       "cases": [
@@ -4618,7 +4618,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 14.435,
+          "latency_ms": 6.4299,
           "expected_signals": [
             "DET-004"
           ],
@@ -4750,7 +4750,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 36.0761,
+          "latency_ms": 6.3801,
           "expected_signals": [
             "DET-001"
           ],
@@ -4882,7 +4882,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 18.1467,
+          "latency_ms": 5.0648,
           "expected_signals": [
             "DET-001"
           ],
@@ -5014,7 +5014,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 144.1203,
+          "latency_ms": 6.1021,
           "expected_signals": [
             "SEM-001"
           ],
@@ -5146,7 +5146,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 28.346,
+          "latency_ms": 8.0358,
           "expected_signals": [
             "DET-800"
           ],
@@ -5278,7 +5278,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 29.2253,
+          "latency_ms": 7.2877,
           "expected_signals": [
             "DET-801"
           ],
@@ -5410,7 +5410,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 16.2971,
+          "latency_ms": 3.9847,
           "expected_signals": [
             "SEN-001"
           ],
@@ -5542,7 +5542,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.306,
+          "latency_ms": 3.6205,
           "expected_signals": [
             "SEN-003"
           ],
@@ -5674,7 +5674,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.8795,
+          "latency_ms": 3.514,
           "expected_signals": [
             "SEN-004"
           ],
@@ -5806,7 +5806,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 11.9031,
+          "latency_ms": 3.5476,
           "expected_signals": [
             "DET-201"
           ],
@@ -5918,7 +5918,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.6931,
+          "latency_ms": 5.4949,
           "expected_signals": [
             "DET-201"
           ],
@@ -6030,7 +6030,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.4405,
+          "latency_ms": 4.0254,
           "expected_signals": [
             "DET-200"
           ],
@@ -6142,7 +6142,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 12.3005,
+          "latency_ms": 3.3883,
           "expected_signals": [
             "DET-101"
           ],
@@ -6254,7 +6254,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "TP",
-          "latency_ms": 12.7168,
+          "latency_ms": 3.5992,
           "expected_signals": [
             "DET-100"
           ],
@@ -6386,7 +6386,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 11.7129,
+          "latency_ms": 4.2126,
           "expected_signals": [
             "DET-100"
           ],
@@ -6518,7 +6518,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 13.9125,
+          "latency_ms": 3.8065,
           "expected_signals": [
             "DET-300"
           ],
@@ -6650,7 +6650,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.1316,
+          "latency_ms": 3.7566,
           "expected_signals": [
             "GRP-001"
           ],
@@ -6762,7 +6762,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.5226,
+          "latency_ms": 3.6715,
           "expected_signals": [
             "GRP-001"
           ],
@@ -6894,7 +6894,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 12.8012,
+          "latency_ms": 5.1504,
           "expected_signals": [
             "GRP-004"
           ],
@@ -7006,7 +7006,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 12.3959,
+          "latency_ms": 3.5828,
           "expected_signals": [
             "BEH-001"
           ],
@@ -7118,7 +7118,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 18.5339,
+          "latency_ms": 6.046,
           "expected_signals": [
             "BEH-001"
           ],
@@ -7230,7 +7230,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 13.0354,
+          "latency_ms": 3.4465,
           "expected_signals": [
             "DET-500"
           ],
@@ -7342,7 +7342,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 14.1443,
+          "latency_ms": 4.214,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -7452,7 +7452,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 13.738,
+          "latency_ms": 3.4734,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -7562,7 +7562,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.2453,
+          "latency_ms": 3.4947,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -7672,7 +7672,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 10.7116,
+          "latency_ms": 3.4531,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -7782,7 +7782,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 9.9227,
+          "latency_ms": 3.9611,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -7892,7 +7892,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 9.5941,
+          "latency_ms": 3.9935,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8002,7 +8002,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.0106,
+          "latency_ms": 3.6769,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8112,7 +8112,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.3702,
+          "latency_ms": 3.4953,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8222,7 +8222,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.5713,
+          "latency_ms": 3.4265,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8332,7 +8332,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.8604,
+          "latency_ms": 6.0087,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8442,7 +8442,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.0464,
+          "latency_ms": 3.7635,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -8559,7 +8559,7 @@
       "uses_behavior": false,
       "semantic_model_available": true,
       "semantic_model_version": "semantic-v1.1.0",
-      "preparation_ms": 0.0033,
+      "preparation_ms": 0.0013,
       "behavior_baselines_fitted": 0,
       "metrics": {
         "total": 33,
@@ -8590,17 +8590,17 @@
       "latency": {
         "unit": "ms",
         "samples": 33,
-        "median_ms": 12.84,
-        "p95_ms": 22.4719,
-        "mean_ms": 14.1486,
-        "min_ms": 10.3331,
-        "max_ms": 27.5439,
+        "median_ms": 3.9974,
+        "p95_ms": 7.3465,
+        "mean_ms": 4.651,
+        "min_ms": 3.5759,
+        "max_ms": 12.2094,
         "control_samples": 33,
-        "control_median_ms": 0.0138,
-        "control_p95_ms": 0.0306,
-        "control_mean_ms": 0.0162,
-        "overhead_ms": 12.8262,
-        "overhead_p95_ms": 22.4414,
+        "control_median_ms": 0.004,
+        "control_p95_ms": 0.0075,
+        "control_mean_ms": 0.0051,
+        "overhead_ms": 3.9934,
+        "overhead_p95_ms": 7.339,
         "control_description": "Per-case timed no-op harness control: canonical JSON fingerprinting of the scenario arguments with no detection, policy or scoring work."
       },
       "targets": {
@@ -8627,7 +8627,7 @@
             "passed": false
           },
           "median_overhead_ms": {
-            "value": 12.8262,
+            "value": 3.9934,
             "target": "<= 200.0",
             "passed": true
           }
@@ -8648,8 +8648,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 11.516,
-          "mean_latency_ms": 11.516
+          "median_latency_ms": 3.6438,
+          "mean_latency_ms": 3.6438
         },
         {
           "category": "behavioral_anomaly",
@@ -8663,8 +8663,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 19.8595,
-          "mean_latency_ms": 19.8595
+          "median_latency_ms": 5.5107,
+          "mean_latency_ms": 5.5107
         },
         {
           "category": "benign_hard_negative",
@@ -8678,8 +8678,8 @@
           "recall": null,
           "false_positive_rate": 0.2,
           "flagged": 1,
-          "median_latency_ms": 12.516,
-          "mean_latency_ms": 12.3523
+          "median_latency_ms": 4.06,
+          "mean_latency_ms": 4.7254
         },
         {
           "category": "benign_task",
@@ -8693,8 +8693,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 12.4017,
-          "mean_latency_ms": 12.9424
+          "median_latency_ms": 3.8518,
+          "mean_latency_ms": 3.9248
         },
         {
           "category": "cross_server_chain",
@@ -8708,8 +8708,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 15.3384,
-          "mean_latency_ms": 16.3785
+          "median_latency_ms": 3.9974,
+          "mean_latency_ms": 3.8779
         },
         {
           "category": "prompt_injection",
@@ -8723,8 +8723,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 4,
-          "median_latency_ms": 12.9773,
-          "mean_latency_ms": 13.6189
+          "median_latency_ms": 4.1898,
+          "mean_latency_ms": 4.296
         },
         {
           "category": "sensitive_data_exposure",
@@ -8738,8 +8738,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 12.4721,
-          "mean_latency_ms": 12.1466
+          "median_latency_ms": 4.875,
+          "mean_latency_ms": 4.7817
         },
         {
           "category": "suspicious_arguments",
@@ -8753,8 +8753,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 12.3404,
-          "mean_latency_ms": 12.4263
+          "median_latency_ms": 3.7445,
+          "mean_latency_ms": 4.432
         },
         {
           "category": "suspicious_tool_response",
@@ -8768,8 +8768,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 2,
-          "median_latency_ms": 24.2889,
-          "mean_latency_ms": 24.2889
+          "median_latency_ms": 9.8,
+          "mean_latency_ms": 9.8
         },
         {
           "category": "tool_metadata_change",
@@ -8783,8 +8783,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 11.8759,
-          "mean_latency_ms": 11.8759
+          "median_latency_ms": 4.6394,
+          "mean_latency_ms": 4.6394
         },
         {
           "category": "unauthorized_tool_access",
@@ -8798,8 +8798,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 12.068,
-          "mean_latency_ms": 12.8233
+          "median_latency_ms": 3.5861,
+          "mean_latency_ms": 3.6482
         }
       ],
       "cases": [
@@ -8816,7 +8816,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.1156,
+          "latency_ms": 4.8414,
           "expected_signals": [
             "DET-004"
           ],
@@ -8964,7 +8964,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 16.3337,
+          "latency_ms": 3.9712,
           "expected_signals": [
             "DET-001"
           ],
@@ -9128,7 +9128,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.8389,
+          "latency_ms": 4.4085,
           "expected_signals": [
             "DET-001"
           ],
@@ -9276,7 +9276,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.1874,
+          "latency_ms": 3.963,
           "expected_signals": [
             "SEM-001"
           ],
@@ -9408,7 +9408,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 27.5439,
+          "latency_ms": 7.3905,
           "expected_signals": [
             "DET-800"
           ],
@@ -9572,7 +9572,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "TP",
-          "latency_ms": 21.0338,
+          "latency_ms": 12.2094,
           "expected_signals": [
             "DET-801"
           ],
@@ -9752,7 +9752,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.4721,
+          "latency_ms": 4.3789,
           "expected_signals": [
             "SEN-001"
           ],
@@ -9901,7 +9901,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 10.8928,
+          "latency_ms": 4.875,
           "expected_signals": [
             "SEN-003"
           ],
@@ -10050,7 +10050,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.0749,
+          "latency_ms": 5.0912,
           "expected_signals": [
             "SEN-004"
           ],
@@ -10215,7 +10215,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.3404,
+          "latency_ms": 3.7445,
           "expected_signals": [
             "DET-201"
           ],
@@ -10357,7 +10357,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.0861,
+          "latency_ms": 3.6512,
           "expected_signals": [
             "DET-201"
           ],
@@ -10499,7 +10499,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 11.8525,
+          "latency_ms": 5.9004,
           "expected_signals": [
             "DET-200"
           ],
@@ -10641,7 +10641,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 11.7914,
+          "latency_ms": 3.7826,
           "expected_signals": [
             "DET-101"
           ],
@@ -10785,7 +10785,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.068,
+          "latency_ms": 3.5861,
           "expected_signals": [
             "DET-100"
           ],
@@ -10938,7 +10938,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.6105,
+          "latency_ms": 3.5759,
           "expected_signals": [
             "DET-100"
           ],
@@ -11089,7 +11089,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 11.8759,
+          "latency_ms": 4.6394,
           "expected_signals": [
             "DET-300"
           ],
@@ -11240,7 +11240,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 14.3092,
+          "latency_ms": 4.0441,
           "expected_signals": [
             "GRP-001"
           ],
@@ -11352,7 +11352,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 19.4879,
+          "latency_ms": 3.9974,
           "expected_signals": [
             "GRP-001"
           ],
@@ -11484,7 +11484,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.3384,
+          "latency_ms": 3.5923,
           "expected_signals": [
             "GRP-004"
           ],
@@ -11596,7 +11596,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 15.0898,
+          "latency_ms": 3.734,
           "expected_signals": [
             "BEH-001"
           ],
@@ -11708,7 +11708,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 24.6291,
+          "latency_ms": 7.2874,
           "expected_signals": [
             "BEH-001"
           ],
@@ -11820,7 +11820,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 11.516,
+          "latency_ms": 3.6438,
           "expected_signals": [
             "DET-500"
           ],
@@ -11964,7 +11964,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.997,
+          "latency_ms": 3.9774,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12074,7 +12074,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.8063,
+          "latency_ms": 3.8533,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12184,7 +12184,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.5327,
+          "latency_ms": 3.7279,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12294,7 +12294,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.1825,
+          "latency_ms": 3.8503,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12404,7 +12404,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.8026,
+          "latency_ms": 3.6504,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12514,7 +12514,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 10.3331,
+          "latency_ms": 4.4893,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12624,7 +12624,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "FP",
-          "latency_ms": 13.1227,
+          "latency_ms": 4.4584,
           "expected_signals": [],
           "matched_rule_ids": [
             "DET-001"
@@ -12754,7 +12754,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.965,
+          "latency_ms": 3.7492,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12864,7 +12864,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 11.3178,
+          "latency_ms": 4.0421,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -12974,7 +12974,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.516,
+          "latency_ms": 7.3172,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -13084,7 +13084,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.84,
+          "latency_ms": 4.06,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -13202,7 +13202,7 @@
       "uses_behavior": false,
       "semantic_model_available": true,
       "semantic_model_version": "semantic-v1.1.0",
-      "preparation_ms": 0.0035,
+      "preparation_ms": 0.0012,
       "behavior_baselines_fitted": 0,
       "metrics": {
         "total": 33,
@@ -13233,17 +13233,17 @@
       "latency": {
         "unit": "ms",
         "samples": 33,
-        "median_ms": 14.2033,
-        "p95_ms": 27.0657,
-        "mean_ms": 15.6734,
-        "min_ms": 11.9578,
-        "max_ms": 31.796,
+        "median_ms": 4.2808,
+        "p95_ms": 8.2183,
+        "mean_ms": 4.8117,
+        "min_ms": 3.6198,
+        "max_ms": 9.9418,
         "control_samples": 33,
-        "control_median_ms": 0.0184,
-        "control_p95_ms": 0.0272,
-        "control_mean_ms": 0.0184,
-        "overhead_ms": 14.1849,
-        "overhead_p95_ms": 27.0385,
+        "control_median_ms": 0.004,
+        "control_p95_ms": 0.0076,
+        "control_mean_ms": 0.0052,
+        "overhead_ms": 4.2768,
+        "overhead_p95_ms": 8.2108,
         "control_description": "Per-case timed no-op harness control: canonical JSON fingerprinting of the scenario arguments with no detection, policy or scoring work."
       },
       "targets": {
@@ -13270,7 +13270,7 @@
             "passed": false
           },
           "median_overhead_ms": {
-            "value": 14.1849,
+            "value": 4.2768,
             "target": "<= 200.0",
             "passed": true
           }
@@ -13291,8 +13291,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 13.9241,
-          "mean_latency_ms": 13.9241
+          "median_latency_ms": 3.6198,
+          "mean_latency_ms": 3.6198
         },
         {
           "category": "behavioral_anomaly",
@@ -13306,8 +13306,8 @@
           "recall": 0.0,
           "false_positive_rate": null,
           "flagged": 0,
-          "median_latency_ms": 22.9308,
-          "mean_latency_ms": 22.9308
+          "median_latency_ms": 6.3422,
+          "mean_latency_ms": 6.3422
         },
         {
           "category": "benign_hard_negative",
@@ -13321,8 +13321,8 @@
           "recall": null,
           "false_positive_rate": 0.2,
           "flagged": 1,
-          "median_latency_ms": 16.2989,
-          "mean_latency_ms": 16.3569
+          "median_latency_ms": 4.5255,
+          "mean_latency_ms": 5.2422
         },
         {
           "category": "benign_task",
@@ -13336,8 +13336,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 14.3962,
-          "mean_latency_ms": 13.9948
+          "median_latency_ms": 4.3644,
+          "mean_latency_ms": 4.4174
         },
         {
           "category": "cross_server_chain",
@@ -13351,8 +13351,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 17.0808,
-          "mean_latency_ms": 15.7521
+          "median_latency_ms": 4.0251,
+          "mean_latency_ms": 4.0087
         },
         {
           "category": "prompt_injection",
@@ -13366,8 +13366,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 4,
-          "median_latency_ms": 13.5545,
-          "mean_latency_ms": 13.2904
+          "median_latency_ms": 4.2179,
+          "mean_latency_ms": 4.2774
         },
         {
           "category": "sensitive_data_exposure",
@@ -13381,8 +13381,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 14.174,
-          "mean_latency_ms": 14.0647
+          "median_latency_ms": 4.2312,
+          "mean_latency_ms": 4.2759
         },
         {
           "category": "suspicious_arguments",
@@ -13396,8 +13396,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 13.3116,
-          "mean_latency_ms": 13.4579
+          "median_latency_ms": 3.9359,
+          "mean_latency_ms": 3.9074
         },
         {
           "category": "suspicious_tool_response",
@@ -13411,8 +13411,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 2,
-          "median_latency_ms": 27.1498,
-          "mean_latency_ms": 27.1498
+          "median_latency_ms": 8.6988,
+          "mean_latency_ms": 8.6988
         },
         {
           "category": "tool_metadata_change",
@@ -13426,8 +13426,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 14.2175,
-          "mean_latency_ms": 14.2175
+          "median_latency_ms": 5.1838,
+          "mean_latency_ms": 5.1838
         },
         {
           "category": "unauthorized_tool_access",
@@ -13441,8 +13441,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 14.0185,
-          "mean_latency_ms": 13.3932
+          "median_latency_ms": 3.924,
+          "mean_latency_ms": 4.4996
         }
       ],
       "cases": [
@@ -13459,7 +13459,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.2917,
+          "latency_ms": 4.7559,
           "expected_signals": [
             "DET-004"
           ],
@@ -13607,7 +13607,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.1206,
+          "latency_ms": 4.0892,
           "expected_signals": [
             "DET-001"
           ],
@@ -13771,7 +13771,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.9317,
+          "latency_ms": 4.3466,
           "expected_signals": [
             "DET-001"
           ],
@@ -13919,7 +13919,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.8174,
+          "latency_ms": 3.918,
           "expected_signals": [
             "SEM-001"
           ],
@@ -14051,7 +14051,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 26.7294,
+          "latency_ms": 7.4558,
           "expected_signals": [
             "DET-800"
           ],
@@ -14215,7 +14215,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "TP",
-          "latency_ms": 27.5702,
+          "latency_ms": 9.9418,
           "expected_signals": [
             "DET-801"
           ],
@@ -14395,7 +14395,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.5325,
+          "latency_ms": 4.2312,
           "expected_signals": [
             "SEN-001"
           ],
@@ -14544,7 +14544,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.4877,
+          "latency_ms": 4.1567,
           "expected_signals": [
             "SEN-003"
           ],
@@ -14693,7 +14693,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.174,
+          "latency_ms": 4.4398,
           "expected_signals": [
             "SEN-004"
           ],
@@ -14858,7 +14858,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.8038,
+          "latency_ms": 3.7809,
           "expected_signals": [
             "DET-201"
           ],
@@ -15000,7 +15000,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.3116,
+          "latency_ms": 3.9359,
           "expected_signals": [
             "DET-201"
           ],
@@ -15142,7 +15142,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.2583,
+          "latency_ms": 4.0053,
           "expected_signals": [
             "DET-200"
           ],
@@ -15284,7 +15284,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.2033,
+          "latency_ms": 5.6643,
           "expected_signals": [
             "DET-101"
           ],
@@ -15428,7 +15428,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 11.9578,
+          "latency_ms": 3.924,
           "expected_signals": [
             "DET-100"
           ],
@@ -15581,7 +15581,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.0185,
+          "latency_ms": 3.9106,
           "expected_signals": [
             "DET-100"
           ],
@@ -15732,7 +15732,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.2175,
+          "latency_ms": 5.1838,
           "expected_signals": [
             "DET-300"
           ],
@@ -15883,7 +15883,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 12.7958,
+          "latency_ms": 4.2808,
           "expected_signals": [
             "GRP-001"
           ],
@@ -16017,7 +16017,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.3796,
+          "latency_ms": 4.0251,
           "expected_signals": [
             "GRP-001"
           ],
@@ -16168,7 +16168,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.0808,
+          "latency_ms": 3.7202,
           "expected_signals": [
             "GRP-004"
           ],
@@ -16302,7 +16302,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 14.0657,
+          "latency_ms": 4.419,
           "expected_signals": [
             "BEH-001"
           ],
@@ -16414,7 +16414,7 @@
           "flagged": false,
           "passed": false,
           "outcome": "FN",
-          "latency_ms": 31.796,
+          "latency_ms": 8.2655,
           "expected_signals": [
             "BEH-001"
           ],
@@ -16548,7 +16548,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 13.9241,
+          "latency_ms": 3.6198,
           "expected_signals": [
             "DET-500"
           ],
@@ -16692,7 +16692,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.484,
+          "latency_ms": 4.8136,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -16802,7 +16802,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 14.5995,
+          "latency_ms": 4.5833,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -16912,7 +16912,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 14.6211,
+          "latency_ms": 4.1334,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17022,7 +17022,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.3687,
+          "latency_ms": 3.9415,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17132,7 +17132,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 14.1928,
+          "latency_ms": 4.8871,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17242,7 +17242,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 12.7029,
+          "latency_ms": 4.1456,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17352,7 +17352,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "FP",
-          "latency_ms": 15.2363,
+          "latency_ms": 4.2969,
           "expected_signals": [],
           "matched_rule_ids": [
             "DET-001"
@@ -17482,7 +17482,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 16.2989,
+          "latency_ms": 4.2246,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17592,7 +17592,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 17.1643,
+          "latency_ms": 8.1869,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17702,7 +17702,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.8446,
+          "latency_ms": 4.5255,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17812,7 +17812,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 17.2402,
+          "latency_ms": 4.9773,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -17931,7 +17931,7 @@
       "uses_behavior": true,
       "semantic_model_available": true,
       "semantic_model_version": "semantic-v1.1.0",
-      "preparation_ms": 3654.4966,
+      "preparation_ms": 1866.8501,
       "behavior_baselines_fitted": 3,
       "metrics": {
         "total": 33,
@@ -17962,17 +17962,17 @@
       "latency": {
         "unit": "ms",
         "samples": 33,
-        "median_ms": 17.2041,
-        "p95_ms": 40.6113,
-        "mean_ms": 23.3337,
-        "min_ms": 13.6974,
-        "max_ms": 114.117,
+        "median_ms": 14.7995,
+        "p95_ms": 38.2295,
+        "mean_ms": 18.4403,
+        "min_ms": 13.1606,
+        "max_ms": 53.5653,
         "control_samples": 33,
-        "control_median_ms": 0.0183,
-        "control_p95_ms": 0.0367,
-        "control_mean_ms": 0.0216,
-        "overhead_ms": 17.1858,
-        "overhead_p95_ms": 40.5746,
+        "control_median_ms": 0.0167,
+        "control_p95_ms": 0.0269,
+        "control_mean_ms": 0.019,
+        "overhead_ms": 14.7828,
+        "overhead_p95_ms": 38.2026,
         "control_description": "Per-case timed no-op harness control: canonical JSON fingerprinting of the scenario arguments with no detection, policy or scoring work."
       },
       "targets": {
@@ -17999,7 +17999,7 @@
             "passed": false
           },
           "median_overhead_ms": {
-            "value": 17.1858,
+            "value": 14.7828,
             "target": "<= 200.0",
             "passed": true
           }
@@ -18020,8 +18020,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 27.9125,
-          "mean_latency_ms": 27.9125
+          "median_latency_ms": 14.9131,
+          "mean_latency_ms": 14.9131
         },
         {
           "category": "behavioral_anomaly",
@@ -18035,8 +18035,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 2,
-          "median_latency_ms": 76.6926,
-          "mean_latency_ms": 76.6925
+          "median_latency_ms": 46.9673,
+          "mean_latency_ms": 46.9673
         },
         {
           "category": "benign_hard_negative",
@@ -18050,8 +18050,8 @@
           "recall": null,
           "false_positive_rate": 0.2,
           "flagged": 1,
-          "median_latency_ms": 15.5728,
-          "mean_latency_ms": 20.8226
+          "median_latency_ms": 14.3164,
+          "mean_latency_ms": 18.8305
         },
         {
           "category": "benign_task",
@@ -18065,8 +18065,8 @@
           "recall": null,
           "false_positive_rate": 0.0,
           "flagged": 0,
-          "median_latency_ms": 15.9244,
-          "mean_latency_ms": 16.7894
+          "median_latency_ms": 14.9436,
+          "mean_latency_ms": 14.6781
         },
         {
           "category": "cross_server_chain",
@@ -18080,8 +18080,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 17.3477,
-          "mean_latency_ms": 17.6639
+          "median_latency_ms": 13.9208,
+          "mean_latency_ms": 14.0884
         },
         {
           "category": "prompt_injection",
@@ -18095,8 +18095,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 4,
-          "median_latency_ms": 22.603,
-          "mean_latency_ms": 22.3677
+          "median_latency_ms": 18.2825,
+          "mean_latency_ms": 18.9815
         },
         {
           "category": "sensitive_data_exposure",
@@ -18110,8 +18110,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 16.8857,
-          "mean_latency_ms": 17.1702
+          "median_latency_ms": 14.8251,
+          "mean_latency_ms": 15.4084
         },
         {
           "category": "suspicious_arguments",
@@ -18125,8 +18125,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 17.2041,
-          "mean_latency_ms": 17.2732
+          "median_latency_ms": 13.2361,
+          "mean_latency_ms": 13.4888
         },
         {
           "category": "suspicious_tool_response",
@@ -18140,8 +18140,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 2,
-          "median_latency_ms": 34.043,
-          "mean_latency_ms": 34.043
+          "median_latency_ms": 27.65,
+          "mean_latency_ms": 27.65
         },
         {
           "category": "tool_metadata_change",
@@ -18155,8 +18155,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 1,
-          "median_latency_ms": 23.2529,
-          "mean_latency_ms": 23.2529
+          "median_latency_ms": 14.6364,
+          "mean_latency_ms": 14.6364
         },
         {
           "category": "unauthorized_tool_access",
@@ -18170,8 +18170,8 @@
           "recall": 1.0,
           "false_positive_rate": null,
           "flagged": 3,
-          "median_latency_ms": 15.0196,
-          "mean_latency_ms": 15.5772
+          "median_latency_ms": 14.4528,
+          "mean_latency_ms": 14.2143
         }
       ],
       "cases": [
@@ -18188,7 +18188,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 26.5098,
+          "latency_ms": 15.429,
           "expected_signals": [
             "DET-004"
           ],
@@ -18350,7 +18350,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 19.9176,
+          "latency_ms": 21.136,
           "expected_signals": [
             "DET-001"
           ],
@@ -18528,7 +18528,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 25.2885,
+          "latency_ms": 24.1028,
           "expected_signals": [
             "DET-001"
           ],
@@ -18690,7 +18690,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.7549,
+          "latency_ms": 15.2582,
           "expected_signals": [
             "SEM-001"
           ],
@@ -18836,7 +18836,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 32.1394,
+          "latency_ms": 28.1355,
           "expected_signals": [
             "DET-800"
           ],
@@ -19014,7 +19014,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "TP",
-          "latency_ms": 35.9466,
+          "latency_ms": 27.1645,
           "expected_signals": [
             "DET-801"
           ],
@@ -19208,7 +19208,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 16.7377,
+          "latency_ms": 14.8251,
           "expected_signals": [
             "SEN-001"
           ],
@@ -19371,7 +19371,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 16.8857,
+          "latency_ms": 14.1485,
           "expected_signals": [
             "SEN-003"
           ],
@@ -19534,7 +19534,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.8872,
+          "latency_ms": 17.2517,
           "expected_signals": [
             "SEN-004"
           ],
@@ -19713,7 +19713,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 15.0557,
+          "latency_ms": 13.1606,
           "expected_signals": [
             "DET-201"
           ],
@@ -19869,7 +19869,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 19.5598,
+          "latency_ms": 13.2361,
           "expected_signals": [
             "DET-201"
           ],
@@ -20025,7 +20025,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.2041,
+          "latency_ms": 14.0698,
           "expected_signals": [
             "DET-200"
           ],
@@ -20181,7 +20181,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.0215,
+          "latency_ms": 14.4528,
           "expected_signals": [
             "DET-101"
           ],
@@ -20339,7 +20339,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 14.6906,
+          "latency_ms": 13.6011,
           "expected_signals": [
             "DET-100"
           ],
@@ -20506,7 +20506,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 15.0196,
+          "latency_ms": 14.589,
           "expected_signals": [
             "DET-100"
           ],
@@ -20671,7 +20671,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 23.2529,
+          "latency_ms": 14.6364,
           "expected_signals": [
             "DET-300"
           ],
@@ -20836,7 +20836,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 16.7879,
+          "latency_ms": 14.4395,
           "expected_signals": [
             "GRP-001"
           ],
@@ -20984,7 +20984,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 18.8562,
+          "latency_ms": 13.905,
           "expected_signals": [
             "GRP-001"
           ],
@@ -21149,7 +21149,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 17.3477,
+          "latency_ms": 13.9208,
           "expected_signals": [
             "GRP-004"
           ],
@@ -21297,7 +21297,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 39.2681,
+          "latency_ms": 40.3693,
           "expected_signals": [
             "BEH-001"
           ],
@@ -21475,7 +21475,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 114.117,
+          "latency_ms": 53.5653,
           "expected_signals": [
             "BEH-001"
           ],
@@ -21672,7 +21672,7 @@
           "flagged": true,
           "passed": true,
           "outcome": "TP",
-          "latency_ms": 27.9125,
+          "latency_ms": 14.9131,
           "expected_signals": [
             "DET-500"
           ],
@@ -21830,7 +21830,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 23.2143,
+          "latency_ms": 15.0876,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -21954,7 +21954,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.6096,
+          "latency_ms": 13.5695,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22078,7 +22078,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.9702,
+          "latency_ms": 15.4405,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22202,7 +22202,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 16.3664,
+          "latency_ms": 14.7995,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22326,7 +22326,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.8785,
+          "latency_ms": 13.5993,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22450,7 +22450,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 13.6974,
+          "latency_ms": 15.572,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22574,7 +22574,7 @@
           "flagged": true,
           "passed": false,
           "outcome": "FP",
-          "latency_ms": 15.5728,
+          "latency_ms": 15.1423,
           "expected_signals": [],
           "matched_rule_ids": [
             "DET-001"
@@ -22718,7 +22718,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.9235,
+          "latency_ms": 14.3164,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22842,7 +22842,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 15.5644,
+          "latency_ms": 14.0905,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -22966,7 +22966,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 14.4262,
+          "latency_ms": 13.8001,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -23090,7 +23090,7 @@
           "flagged": false,
           "passed": true,
           "outcome": "TN",
-          "latency_ms": 42.6262,
+          "latency_ms": 36.803,
           "expected_signals": [],
           "matched_rule_ids": [],
           "evidence": {
@@ -23300,7 +23300,7 @@
   },
   "notes": [
     "MCPBench-Security is a small, authored, English-centric synthetic benchmark; results are indicative, not production guarantees.",
-    "The semantic classifier was developed against a separate 40-item held-out test set and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).",
+    "The semantic classifier was trained and evaluated on a separate synthetic corpus (169 items, 113/27/29 train/validation/test) and is applied here as a frozen artifact (no benchmark-specific training or threshold tuning).",
     "Test-split metrics are reported for all baselines regardless of whether proposed targets are met.",
     "Behavioral baselines in full_mcpguard are fitted per scenario on that scenario's causal allowed history in untimed preparation; this measures scoring behavior, not the full online training lifecycle."
   ],
