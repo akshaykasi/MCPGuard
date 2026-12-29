@@ -41,7 +41,6 @@ import {
   makeDataset,
   makeHealth,
   makeLatency,
-  makeMetrics,
   makeMetricsRow,
   makeOverview,
   makeRun,

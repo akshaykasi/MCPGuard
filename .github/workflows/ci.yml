@@ -33,7 +33,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
       - name: Ruff lint
-        run: ruff check app tests ../scripts
+        run: ruff check app tests ../scripts ../mcp_servers
       - name: Bandit static security scan
         run: bandit -q -r app -x app/tests -ll
       - name: Pytest with coverage
@@ -149,8 +149,8 @@ jobs:
         run: npm audit --omit=dev --audit-level=critical
       - name: Verify no committed secrets or local databases
         run: |
-          if git ls-files | grep -E '(^|/)\.env$|\.db$|\.sqlite$'; then
-            echo "Tracked secret or database file detected"; exit 1
+          if git ls-files | grep -vE '(^|/)\.env\.example$' | grep -E '(^|/)\.env($|\.)|\.(db|sqlite|sqlite3)(-wal|-shm)?$|(^|/)models/behavior/'; then
+            echo "Tracked secret, local database or runtime model artifact detected"; exit 1
           fi
 
   docker-build:

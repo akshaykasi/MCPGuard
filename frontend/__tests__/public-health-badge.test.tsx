@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe("PublicHealthBadge", () => {
   it("shows real gateway and database counts from /health", async () => {
-    const fetchMock = vi.fn(async (_input: string) => mockResponse(makeHealth()));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse(makeHealth()));
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PublicHealthBadge />);

@@ -100,7 +100,7 @@ the same team and not an independent evaluation; results are descriptive.
 
 Local verification: 82 backend tests passed with 85% coverage, Ruff and Bandit
 clean, Semgrep clean from an isolated tool environment, TypeScript/ESLint
-(0 errors, 20 warnings) and production build passed, 11 Vitest files / 92 tests,
+(0 errors, 0 warnings) and production build passed, 11 Vitest files / 92 tests,
 23 Playwright E2E tests, 21/21 live gateway checks and 31/31 live demo checks.
 Docker Compose/container builds, live PostgreSQL, live Neo4j sync, live Docker
 sandbox execution and GitHub Actions execution were not verified in the original

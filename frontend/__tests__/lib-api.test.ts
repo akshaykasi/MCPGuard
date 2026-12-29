@@ -59,7 +59,7 @@ describe("ApiError", () => {
 describe("request behaviour via api.evaluations", () => {
   it("calls the canonical proxy URL with session credentials", async () => {
     const payload = makeOverview();
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) => mockResponse(payload));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse(payload));
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await api.evaluations.overview();
@@ -75,7 +75,7 @@ describe("request behaviour via api.evaluations", () => {
   });
 
   it("passes the selected split", async () => {
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) =>
+    const fetchMock = vi.fn<typeof fetch>(async () =>
       mockResponse(makeOverview({ split: "all" })),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -84,7 +84,7 @@ describe("request behaviour via api.evaluations", () => {
   });
 
   it("serialises POST bodies as JSON", async () => {
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) => mockResponse({ runs: [] }));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse({ runs: [] }));
     vi.stubGlobal("fetch", fetchMock);
     await api.evaluations.run({ split: "validation", baselines: ["rules_only"] });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -99,7 +99,7 @@ describe("request behaviour via api.evaluations", () => {
 
   it("fetches run details and dataset pages", async () => {
     const detail = makeRunDetail();
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) => mockResponse(detail));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse(detail));
     vi.stubGlobal("fetch", fetchMock);
     await api.evaluations.runDetail("run-1");
     expect(fetchMock.mock.calls[0][0]).toBe("/api/proxy/evaluations/runs/run-1");
@@ -112,7 +112,7 @@ describe("request behaviour via api.evaluations", () => {
   });
 
   it("lists runs with filters", async () => {
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) =>
+    const fetchMock = vi.fn<typeof fetch>(async () =>
       mockResponse({ items: [], total: 0, limit: 10, offset: 0, baseline_order: [], data_origin: "evaluation" }),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -178,7 +178,7 @@ describe("error handling", () => {
 
 describe("download exports", () => {
   it("downloads a run export and reads filename and row metadata", async () => {
-    const fetchMock = vi.fn(async (_input: string, _init?: RequestInit) =>
+    const fetchMock = vi.fn<typeof fetch>(async () =>
       mockResponse('{"exported":true}', {
         contentType: "application/json",
         headers: {

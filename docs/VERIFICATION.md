@@ -15,7 +15,7 @@ This document records what was verified for the current MCPGuard implementation 
 | Demo workflow (`scripts/demo_workflow.py`) | **31 passed, 0 failed** (live local run 2026-12-29) |
 | MCPBench-Security artifacts | Committed for test, validation and train; pinned in tests |
 | Frontend TypeScript (`tsc --noEmit`) | Passed |
-| Frontend ESLint | **0 errors, 20 warnings** |
+| Frontend ESLint | **0 errors, 0 warnings** (`--max-warnings=0`) |
 | Frontend Vitest | **11 files / 92 tests passed** |
 | Next.js production build | **Passed** (standalone output) |
 | Frontend Playwright E2E | **23 passed** across 4 specs (`PLAYWRIGHT_CHANNEL=msedge` locally) |
@@ -162,7 +162,7 @@ node node_modules/@playwright/test/cli.js test
 ```
 
 - TypeScript: passed.
-- ESLint: 0 errors, 20 warnings; no warnings-as-errors gate.
+- ESLint: 0 errors, 0 warnings; `npm run lint` enforces `--max-warnings=0`.
 - Vitest: **11 files / 92 tests passed** (badges, behavior helpers, evaluation dataset explorer/helpers/leaderboard/run banner/run detail, landing page, API client, utils, public health badge).
 - Next.js production build: passed with standalone output; public URLs are build-time (`NEXT_PUBLIC_*`), including optional `NEXT_PUBLIC_GITHUB_URL`.
 - Playwright: **23 tests passed** across `e2e/public.spec.ts`, `graph.spec.ts`, `behavior.spec.ts`, `evaluations.spec.ts` using the built app on port 3100 with Microsoft Edge (`PLAYWRIGHT_CHANNEL=msedge`). CI installs Chromium and runs without that override.

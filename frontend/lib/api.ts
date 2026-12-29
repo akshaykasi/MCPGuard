@@ -30,7 +30,6 @@ import type {
   GraphNodeDetail,
   GraphSyncResponse,
   HealthResponse,
-  Incident,
   IncidentDetail,
   IncidentEvidence,
   IncidentListResponse,

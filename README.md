@@ -234,7 +234,7 @@ All benchmark numbers are descriptive measurements on small, authored, English-c
 | Bandit static security scan (`-ll`) | Clean |
 | Semgrep (`p/python`, `p/typescript`, `p/secrets`) on backend, scripts, MCP servers and frontend | Clean (run from an isolated tool environment; Semgrep is not added to project requirements) |
 | Frontend TypeScript (`tsc --noEmit`) | Passed |
-| Frontend ESLint | 0 errors (20 warnings) |
+| Frontend ESLint | 0 errors, 0 warnings (`--max-warnings=0`) |
 | Frontend Vitest | **11 files / 92 tests passed** |
 | Next.js production build | Passed (standalone output) |
 | Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; run with `PLAYWRIGHT_CHANNEL=msedge` locally) |

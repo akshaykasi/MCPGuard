@@ -286,7 +286,7 @@ Additional integration evidence is distinct from lab accuracy: the real gateway 
 | Semgrep (`p/python`, `p/typescript`, `p/secrets`) | Clean locally from an isolated tool environment; not a backend requirement because Semgrep pins an incompatible `mcp` dependency |
 | Real MCP gateway suite (`scripts/verify_gateway.py`) | **21/21 checks passed** |
 | Demo workflow (`scripts/demo_workflow.py`) | **31 passed, 0 failed** (live local run 2026-12-29) |
-| Frontend TypeScript / ESLint | `tsc --noEmit` passed; ESLint 0 errors, 20 warnings |
+| Frontend TypeScript / ESLint | `tsc --noEmit` passed; ESLint 0 errors, 0 warnings (`--max-warnings=0`) |
 | Frontend Vitest | **11 files / 92 tests passed** |
 | Next.js production build | Passed (standalone output) |
 | Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; `PLAYWRIGHT_CHANNEL=msedge` locally) |

@@ -43,7 +43,7 @@ function explorerPayload(
 
 describe("EvaluationDatasetExplorer", () => {
   it("does not fetch until the user explicitly loads scenarios", async () => {
-    const fetchMock = vi.fn(async (_input: string) => mockResponse(explorerPayload()));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse(explorerPayload()));
     vi.stubGlobal("fetch", fetchMock);
     const onInspect = vi.fn();
 
@@ -72,7 +72,7 @@ describe("EvaluationDatasetExplorer", () => {
   });
 
   it("re-queries on split and page-size changes", async () => {
-    const fetchMock = vi.fn(async (_input: string) => mockResponse(explorerPayload()));
+    const fetchMock = vi.fn<typeof fetch>(async () => mockResponse(explorerPayload()));
     vi.stubGlobal("fetch", fetchMock);
     render(<EvaluationDatasetExplorer onInspect={vi.fn()} />);
 
@@ -99,7 +99,7 @@ describe("EvaluationDatasetExplorer", () => {
 
   it("explains an empty dataset split and offers a reset when a page is empty", async () => {
     const fetchMock = vi
-      .fn(async (_input: string) => mockResponse(explorerPayload()))
+      .fn<typeof fetch>(async () => mockResponse(explorerPayload()))
       .mockResolvedValueOnce(
         mockResponse(explorerPayload({ cases: [], total: 0, split_filter: "train" })),
       )
@@ -121,7 +121,7 @@ describe("EvaluationDatasetExplorer", () => {
 
   it("shows the backend error and retries", async () => {
     const fetchMock = vi
-      .fn(async (_input: string) => mockResponse(explorerPayload()))
+      .fn<typeof fetch>(async () => mockResponse(explorerPayload()))
       .mockResolvedValueOnce(mockResponse({ detail: "Dataset checksum mismatch." }, { status: 500 }))
       .mockResolvedValueOnce(mockResponse(explorerPayload()));
     vi.stubGlobal("fetch", fetchMock);

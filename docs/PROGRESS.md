@@ -397,7 +397,7 @@ pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
   (`-ll`) clean; Semgrep (`p/python`, `p/typescript`, `p/secrets`) clean from the
   isolated tool environment; `scripts/verify_gateway.py` 21/21;
   `scripts/demo_workflow.py` 31/31 live.
-- Frontend verification: TypeScript clean; ESLint 0 errors / 20 warnings; Vitest
+- Frontend verification: TypeScript clean; ESLint 0 errors / 0 warnings (`--max-warnings=0`); Vitest
   11 files / 92 tests; Next.js production build passed (standalone output);
   Playwright 23 passed across 4 specs (`PLAYWRIGHT_CHANNEL=msedge`).
 - Alembic migrations, seed idempotency and maintenance checks verified on SQLite.
@@ -451,7 +451,7 @@ pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 | Security Lab 28-case regression evidence | **27/28 passed** historical run preserved; one expected `DET-001` false positive |
 | MCPBench-Security artifacts | Test, validation and train JSON/Markdown/summary CSV/cases CSV committed; logical counts pinned in tests; regenerated 2026-12-29 |
 | Frontend TypeScript (`tsc --noEmit`) | Passed |
-| Frontend ESLint | **0 errors, 20 warnings** |
+| Frontend ESLint | **0 errors, 0 warnings** (`--max-warnings=0`) |
 | Frontend Vitest | **11 files / 92 tests passed** |
 | Next.js production build | **Passed** (standalone output) |
 | Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; Edge locally) |

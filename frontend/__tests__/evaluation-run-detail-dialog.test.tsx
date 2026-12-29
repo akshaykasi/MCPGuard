@@ -124,7 +124,7 @@ describe("EvaluationRunDetailDialog", () => {
 
   it("shows the backend error and retries the request", async () => {
     let calls = 0;
-    const fetchMock = vi.fn(async (_input: string) => {
+    const fetchMock = vi.fn<typeof fetch>(async () => {
       calls += 1;
       if (calls === 1) {
         return mockResponse({ detail: "Evaluation run not found." }, { status: 404 });

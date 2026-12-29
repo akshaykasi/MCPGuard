@@ -159,6 +159,15 @@ policies, settings, the 28-case lab corpus, the administrator and the optional
 demo client. It does **not** create request events, threats, alerts or lab
 results.
 
+The backend image copies the committed semantic classifier (`models/`) and the
+benchmark dataset (`evaluation/datasets/`) so the semantic layer, Evaluation Lab
+and health summaries have their runtime assets in-container. Runtime
+`models/behavior/` artifacts, `evaluation/results/` and frontend `.env*` files
+are excluded from the build context; per-client behavior artifacts are created at
+runtime under `/app/models/behavior` (owned by the non-root `mcpguard` user).
+This asset layout was reviewed statically only; the image has not been built in
+this environment.
+
 Health checks:
 
 ```powershell
