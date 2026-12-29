@@ -1,6 +1,14 @@
 import type {
+  Approval,
   AuditLog,
   AuditLogList,
+  BehaviorAssessmentsResponse,
+  BehaviorOverviewResponse,
+  BehaviorProfileDetailResponse,
+  BehaviorProfilesResponse,
+  BehaviorScoreResponse,
+  BehaviorSubjectsResponse,
+  BehaviorTrainResponse,
   BenchmarkResult,
   Client,
   ClientCreated,
@@ -8,20 +16,47 @@ import type {
   DetectionRuleList,
   DiscoveryResult,
   EntrypointResponse,
+  EvaluationDatasetExplorerResponse,
+  EvaluationDatasetListResponse,
+  EvaluationOverviewResponse,
+  EvaluationRunCreateResponse,
+  EvaluationRunDetail,
+  EvaluationRunsListResponse,
+  EvaluationSplit,
+  EvaluationSplitFilter,
   GatewaySetting,
+  GraphAnalyzeRequest,
+  GraphAnalyzeResponse,
+  GraphNodeDetail,
+  GraphSyncResponse,
   HealthResponse,
+  Incident,
+  IncidentDetail,
+  IncidentEvidence,
+  IncidentListResponse,
+  IncidentReplayOptions,
+  IncidentReplayReport,
+  IncidentSummaryResponse,
   LabRun,
   LabRunListItem,
   LabResult,
+  ModelInventoryResponse,
+  ModelVersionsResponse,
+  Neo4jStatus,
   OverviewData,
   Paginated,
   Policy,
   PolicyDetail,
   PolicyEvaluation,
+  ReportCatalogResponse,
+  ReportFormat,
+  ReportPayload,
+  ReportType,
   RequestEvent,
   RequestEventDetail,
   ResearchOverview,
   Role,
+  SandboxStatus,
   SecuritySocketEvent,
   ServerDetail,
   ServerSummary,
@@ -29,6 +64,7 @@ import type {
   TestCaseList,
   Threat,
   ThreatSummary,
+  ThreatGraphResponse,
   Tool,
   User,
 } from "@/lib/types";
@@ -102,13 +138,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-async function download(path: string, fallbackName: string) {
+export interface DownloadResult {
+  filename: string;
+  rows: number | null;
+  truncated: boolean;
+  dataOrigin: string | null;
+  reportType: string | null;
+  reportFormat: string | null;
+}
+
+async function download(path: string, fallbackName: string): Promise<DownloadResult> {
   const response = await fetch(`${API_PREFIX}${path}`, {
     credentials: "include",
     cache: "no-store",
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("mcpguard:unauthorized"));
+    }
     throw new ApiError(
       extractMessage(payload, `Export failed with status ${response.status}.`),
       response.status,
@@ -127,10 +175,16 @@ async function download(path: string, fallbackName: string) {
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
+  const rawRows =
+    response.headers.get("x-mcpguard-export-rows") ??
+    response.headers.get("x-mcpguard-report-rows");
   return {
     filename,
-    rows: Number(response.headers.get("x-mcpguard-export-rows") || 0),
+    rows: rawRows === null ? null : Number(rawRows) || 0,
     truncated: response.headers.get("x-mcpguard-export-truncated") === "true",
+    dataOrigin: response.headers.get("x-mcpguard-data-origin"),
+    reportType: response.headers.get("x-mcpguard-report-type"),
+    reportFormat: response.headers.get("x-mcpguard-report-format"),
   };
 }
 
@@ -240,7 +294,7 @@ export const api = {
 
   approvals: {
     list: (params: Record<string, QueryValue>) =>
-      request<Paginated<import("@/lib/types").Approval>>(`/approvals${queryString(params)}`),
+      request<Paginated<Approval>>(`/approvals${queryString(params)}`),
     summary: () =>
       request<{
         counts: Record<string, number>;
@@ -248,11 +302,166 @@ export const api = {
         oldest_pending_at: string | null;
         semantics: string;
       }>("/approvals/summary"),
+    get: (id: string) => request<Approval>(`/approvals/${id}`),
     decide: (id: string, body: { decision: "approve" | "reject"; note: string }) =>
-      request<import("@/lib/types").Approval>(`/approvals/${id}/decision`, {
+      request<Approval>(`/approvals/${id}/decision`, {
         method: "POST",
         body: JSON.stringify(body),
       }),
+  },
+
+  graph: {
+    projection: (params?: { limit?: number; data_origin?: string }) =>
+      request<ThreatGraphResponse>(`/graph${queryString(params || {})}`),
+    node: (nodeId: string, limit = 500) =>
+      request<GraphNodeDetail>(`/graph/nodes/${encodeURIComponent(nodeId)}${queryString({ limit })}`),
+    analyze: (body: GraphAnalyzeRequest) =>
+      request<GraphAnalyzeResponse>("/graph/analyze", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    neo4jStatus: () => request<Neo4jStatus>("/graph/neo4j/status"),
+    sync: (limit = 500) =>
+      request<GraphSyncResponse>(`/graph/sync${queryString({ limit })}`, { method: "POST" }),
+  },
+
+  behavior: {
+    overview: () => request<BehaviorOverviewResponse>("/behavior/overview"),
+    subjects: () => request<BehaviorSubjectsResponse>("/behavior/subjects"),
+    profiles: (status?: string) =>
+      request<BehaviorProfilesResponse>(`/behavior/profiles${queryString({ status })}`),
+    profile: (subjectId: string, limit = 20) =>
+      request<BehaviorProfileDetailResponse>(
+        `/behavior/profiles/${encodeURIComponent(subjectId)}${queryString({ limit })}`,
+      ),
+    assessments: (params?: {
+      subject_id?: string;
+      flagged_only?: boolean;
+      limit?: number;
+      offset?: number;
+    }) => request<BehaviorAssessmentsResponse>(`/behavior/assessments${queryString(params || {})}`),
+    train: (body: { subject_id?: string | null; force?: boolean }) =>
+      request<BehaviorTrainResponse>("/behavior/train", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    score: (body: { subject_id: string; tool_name: string; arguments: Record<string, unknown> }) =>
+      request<BehaviorScoreResponse>("/behavior/score", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+  },
+
+  evaluations: {
+    overview: (split: EvaluationSplitFilter = "test") =>
+      request<EvaluationOverviewResponse>(`/evaluations/overview${queryString({ split })}`),
+    datasets: () => request<EvaluationDatasetListResponse>("/evaluations/datasets"),
+    dataset: (params?: {
+      version?: string;
+      split?: EvaluationSplit;
+      limit?: number;
+      offset?: number;
+    }) => request<EvaluationDatasetExplorerResponse>(`/evaluations/dataset${queryString(params || {})}`),
+    run: (body: { split: EvaluationSplitFilter; baselines?: string[]; dataset_version?: string | null }) =>
+      request<EvaluationRunCreateResponse>("/evaluations/runs", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    runs: (params?: {
+      split?: EvaluationSplit;
+      baseline?: string;
+      dataset_version?: string;
+      status?: string;
+      limit?: number;
+      offset?: number;
+    }) => request<EvaluationRunsListResponse>(`/evaluations/runs${queryString(params || {})}`),
+    runDetail: (id: string) => request<EvaluationRunDetail>(`/evaluations/runs/${id}`),
+    exportRun: (id: string, format: "json" | "csv" | "markdown" | "md") =>
+      download(
+        `/evaluations/runs/${id}/export${queryString({ format })}`,
+        `mcpguard-evaluation-run.${format === "md" ? "md" : format}`,
+      ),
+  },
+
+  incidents: {
+    list: (params?: Record<string, QueryValue>) =>
+      request<IncidentListResponse>(`/incidents${queryString(params || {})}`),
+    summary: () => request<IncidentSummaryResponse>("/incidents/summary"),
+    create: (body: {
+      title: string;
+      description?: string;
+      severity?: string;
+      category?: string;
+      assigned_to?: string | null;
+      related_event_ids?: string[];
+    }) => request<IncidentDetail>("/incidents", { method: "POST", body: JSON.stringify(body) }),
+    get: (id: string) => request<IncidentDetail>(`/incidents/${id}`),
+    update: (
+      id: string,
+      body: {
+        title?: string;
+        description?: string;
+        severity?: string;
+        status?: string;
+        assigned_to?: string | null;
+        resolution_summary?: string;
+      },
+    ) => request<IncidentDetail>(`/incidents/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    addEvidence: (
+      id: string,
+      body: {
+        evidence_type: "note" | "request_event" | "evidence" | "timeline" | "control";
+        title: string;
+        summary?: string;
+        ref_id?: string | null;
+        data?: Record<string, unknown>;
+      },
+    ) =>
+      request<IncidentEvidence>(`/incidents/${id}/evidence`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    replay: (id: string, body: IncidentReplayOptions) =>
+      request<IncidentReplayReport>(`/incidents/${id}/replay`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    listEvidence: (id: string, evidenceType?: string) =>
+      request<{ incident_id: string; items: IncidentEvidence[]; total: number }>(
+        `/incidents/${id}/evidence${queryString({ evidence_type: evidenceType })}`,
+      ),
+    timeline: (id: string) =>
+      request<{ incident_id: string; items: IncidentDetail["timeline"]; total: number }>(
+        `/incidents/${id}/timeline`,
+      ),
+  },
+
+  reports: {
+    catalog: () => request<ReportCatalogResponse>("/reports"),
+    generate: (
+      type: ReportType,
+      params: { format?: "json"; hours?: number; limit?: number } = {},
+    ) => request<ReportPayload>(`/reports/${type}${queryString({ ...params, format: "json" })}`),
+    download: (type: ReportType, format: ReportFormat, params: { hours?: number; limit?: number } = {}) =>
+      download(
+        `/reports/${type}${queryString({ ...params, format })}`,
+        `mcpguard-${type}-report.${format === "markdown" ? "md" : format}`,
+      ),
+  },
+
+  models: {
+    inventory: () => request<ModelInventoryResponse>("/models"),
+    semantic: () => request<ModelInventoryResponse["semantic"]>("/models/semantic"),
+    behavior: (versionLimit = 50) =>
+      request<ModelInventoryResponse["behavior"]>(
+        `/models/behavior${queryString({ version_limit: versionLimit })}`,
+      ),
+    versions: (params?: { model_type?: string; limit?: number }) =>
+      request<ModelVersionsResponse>(`/models/versions${queryString(params || {})}`),
+  },
+
+  sandbox: {
+    status: (fresh = false) => request<SandboxStatus>(`/sandbox/status${queryString({ fresh: fresh || undefined })}`),
   },
 
   audit: {

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · MCPGuard",
   },
   description:
-    "Research-oriented security gateway for the Model Context Protocol: live inspection, deny-overrides policy, tool permissions, approvals, audit evidence and labelled security lab.",
+    "Research-oriented security gateway for the Model Context Protocol: hybrid prompt-injection detection, graph threat intelligence, behavioral baselines, deny-overrides policy, approvals and audited incident investigation.",
   applicationName: "MCPGuard",
   robots: { index: false, follow: false },
 };

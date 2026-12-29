@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   BookOpen,
   KeyRound,
+  Layers,
   Link2,
   RefreshCw,
   RotateCcw,
@@ -51,13 +52,35 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ROLES: RoleName[] = ["administrator", "security_analyst", "developer", "viewer"];
-const RISK_FIELDS = ["prompt_injection", "authorization", "sensitive_data", "tool_integrity", "behavioral"];
+const RISK_FIELDS = [
+  "prompt_injection",
+  "behavioral",
+  "graph",
+  "tool_sensitivity",
+  "data_sensitivity",
+  "tool_integrity",
+];
 const THRESHOLD_FIELDS = ["medium_min", "allow_max", "approval_min", "block_min", "critical_min"];
 const RETENTION_FIELDS = ["audit_log_days", "request_event_days", "test_result_days"];
 const NOTIFICATION_FIELDS = ["critical_alerts", "approval_requests", "daily_digest"];
 const GATEWAY_NUMBERS = ["rate_limit_per_minute", "approval_ttl_minutes", "upstream_timeout_seconds"];
-const DETECTION_NUMBERS = ["prompt_injection_threshold"];
-const DETECTION_BOOLS = ["semantic_similarity_enabled", "store_sanitized_evidence"];
+const DETECTION_NUMBERS: Array<{
+  name: string;
+  min: number;
+  max: number;
+  step: number;
+}> = [
+  { name: "prompt_injection_threshold", min: 0, max: 1, step: 0.05 },
+  { name: "semantic_threshold", min: 0, max: 1, step: 0.05 },
+  { name: "graph_lookback_minutes", min: 1, max: 120, step: 1 },
+  { name: "behavior_anomaly_threshold", min: 0, max: 1, step: 0.05 },
+];
+const DETECTION_BOOLS = [
+  "semantic_classifier_enabled",
+  "graph_analysis_enabled",
+  "behavior_analysis_enabled",
+  "store_sanitized_evidence",
+];
 
 function asNumber(value: unknown, fallback = 0) {
   return typeof value === "number" ? value : Number(value) || fallback;
@@ -322,9 +345,9 @@ function SettingSection({
               <Input
                 id={`setting-${name}`}
                 type="number"
-                min={name === "upstream_timeout_seconds" ? 1 : 1}
+                min={1}
                 max={name === "rate_limit_per_minute" ? 10000 : name === "approval_ttl_minutes" ? 1440 : 120}
-                step={name === "upstream_timeout_seconds" ? 0.5 : 1}
+                step={1}
                 value={asNumber(values[name])}
                 onChange={(event) => update(name, Number(event.target.value))}
                 className="h-8 text-xs"
@@ -362,24 +385,27 @@ function SettingSection({
               />
             </div>
           ))}
-          {DETECTION_NUMBERS.map((name) => (
-            <div key={name} className="grid grid-cols-[1fr_110px] items-center gap-2">
-              <Label htmlFor={`setting-${name}`}>{titleCase(name)}</Label>
+          {DETECTION_NUMBERS.map((field) => (
+            <div key={field.name} className="grid grid-cols-[1fr_110px] items-center gap-2">
+              <Label htmlFor={`setting-${field.name}`}>{titleCase(field.name)}</Label>
               <Input
-                id={`setting-${name}`}
+                id={`setting-${field.name}`}
                 type="number"
-                min={0}
-                max={1}
-                step={0.05}
-                value={asNumber(values[name])}
-                onChange={(event) => update(name, Number(event.target.value))}
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                value={asNumber(values[field.name])}
+                onChange={(event) => update(field.name, Number(event.target.value))}
                 className="h-8 text-xs"
               />
             </div>
           ))}
           <p className="text-[9px] leading-relaxed text-[#53657d]">
-            Semantic matching is an optional research extension. The lexical detector remains active and
-            its limitations are reported in Threat Intelligence and Research Analytics.
+            Prompt-injection detection is hybrid: lexical rules stay active, while the local semantic
+            classifier adds probabilistic evidence and never blocks on its own. Graph sequence analysis
+            uses the lookback window, and behavioral scores come from per-client Isolation Forest baselines
+            that never block autonomously. Saved settings apply to new evaluations; in-flight calls keep
+            their original configuration.
           </p>
         </div>
       );
@@ -1220,6 +1246,94 @@ function IntegrationTab() {
             <RuntimeFact label="Registered tools" value={String(health.gateway.registered_tools)} />
             <RuntimeFact label="Stored request events" value={formatNumber(health.events.stored)} />
           </div>
+
+          {health.components ? (
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Security components</CardTitle>
+                  <CardDescription>
+                    Best-effort component status reported by <span className="mono">/health</span>. A
+                    degraded component is reported as unavailable rather than simulated.
+                  </CardDescription>
+                </div>
+                <Layers className="h-4 w-4 text-[#5f7189]" />
+              </CardHeader>
+              <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {health.components.semantic_classifier ? (
+                  <div className="rounded-md border border-line/70 bg-white/[0.012] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-medium text-[#cfdaea]">Semantic classifier</p>
+                      <Badge tone={health.components.semantic_classifier.available ? "success" : "danger"}>
+                        {health.components.semantic_classifier.available ? "available" : "unavailable"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-[9.5px] leading-relaxed text-[#7d8fa7]">
+                      {health.components.semantic_classifier.available
+                        ? `${health.components.semantic_classifier.model_version || "unknown version"} · threshold ${health.components.semantic_classifier.threshold ?? "—"}`
+                        : health.components.semantic_classifier.error || "Artifact not loaded."}
+                    </p>
+                  </div>
+                ) : null}
+                {health.components.behavior_models ? (
+                  <div className="rounded-md border border-line/70 bg-white/[0.012] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-medium text-[#cfdaea]">Behavioral baselines</p>
+                      <Badge tone={health.components.behavior_models.error ? "warning" : "success"}>
+                        {health.components.behavior_models.error ? "degraded" : "ok"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-[9.5px] leading-relaxed text-[#7d8fa7]">
+                      {health.components.behavior_models.error
+                        ? health.components.behavior_models.error
+                        : `${formatNumber(health.components.behavior_models.active_profiles)} active / ${formatNumber(health.components.behavior_models.profiles)} profiles · ${formatNumber(health.components.behavior_models.model_versions)} versions`}
+                    </p>
+                  </div>
+                ) : null}
+                {health.components.graph ? (
+                  <div className="rounded-md border border-line/70 bg-white/[0.012] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-medium text-[#cfdaea]">Threat graph</p>
+                      <Badge tone="info">{health.components.graph.backend}</Badge>
+                    </div>
+                    <p className="mt-1 text-[9.5px] leading-relaxed text-[#7d8fa7]">
+                      Neo4j {health.components.graph.neo4j_configured ? "configured (sync is explicit)" : "not configured"}
+                    </p>
+                  </div>
+                ) : null}
+                {health.components.evaluation ? (
+                  <div className="rounded-md border border-line/70 bg-white/[0.012] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-medium text-[#cfdaea]">MCPBench-Security dataset</p>
+                      <Badge tone={health.components.evaluation.dataset_available ? "success" : "danger"}>
+                        {health.components.evaluation.dataset_available ? "available" : "unavailable"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 truncate text-[9.5px] leading-relaxed text-[#7d8fa7]">
+                      {health.components.evaluation.dataset_available
+                        ? `v${health.components.evaluation.version || "?"} · ${formatNumber(health.components.evaluation.scenario_count)} scenarios · ${health.components.evaluation.dataset_sha256?.slice(0, 12) || "no checksum"}…`
+                        : health.components.evaluation.error || "Dataset file unavailable."}
+                    </p>
+                  </div>
+                ) : null}
+                {health.components.sandbox ? (
+                  <div className="rounded-md border border-line/70 bg-white/[0.012] px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-medium text-[#cfdaea]">Docker sandbox</p>
+                      <Badge tone={health.components.sandbox.execution_available ? "success" : "warning"}>
+                        {health.components.sandbox.execution_available ? "available" : "fail-closed"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-[9.5px] leading-relaxed text-[#7d8fa7]">
+                      {health.components.sandbox.execution_available
+                        ? "Execution available for administrators."
+                        : health.components.sandbox.reason || "No code is executed while unavailable."}
+                    </p>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>

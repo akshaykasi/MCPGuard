@@ -6,11 +6,18 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  BrainCircuit,
   ChevronsLeft,
   ChevronsRight,
+  ClipboardList,
   Database,
+  FileBarChart,
+  FileText,
   FlaskConical,
+  Inbox,
+  Layers,
   LayoutDashboard,
+  Network,
   Radio,
   Scale,
   ScrollText,
@@ -26,12 +33,14 @@ import { useApiQuery } from "@/lib/use-api-query";
 import type { HealthResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const NAV_GROUPS = [
+export const NAV_GROUPS = [
   {
     label: "Operations",
     items: [
-      { href: "/", label: "Overview", icon: LayoutDashboard },
+      { href: "/overview", label: "Overview", icon: LayoutDashboard },
       { href: "/traffic", label: "Live Traffic", icon: Radio },
+      { href: "/graph", label: "Threat Graph", icon: Network },
+      { href: "/behavior", label: "Agent Behavior", icon: BrainCircuit },
       { href: "/threats", label: "Threat Intelligence", icon: ShieldAlert },
     ],
   },
@@ -46,14 +55,24 @@ const NAV_GROUPS = [
     label: "Enforcement",
     items: [
       { href: "/policies", label: "Policies", icon: Scale },
-      { href: "/lab", label: "Security Lab", icon: FlaskConical },
+      { href: "/approvals", label: "Approvals", icon: Inbox },
+      { href: "/incidents", label: "Incidents", icon: ClipboardList },
       { href: "/audit", label: "Audit Logs", icon: ScrollText },
     ],
   },
   {
-    label: "Insights",
+    label: "Research",
     items: [
+      { href: "/lab", label: "Security Lab", icon: FlaskConical },
+      { href: "/evaluations", label: "Evaluation Lab", icon: FileBarChart },
       { href: "/research", label: "Research Analytics", icon: BarChart3 },
+    ],
+  },
+  {
+    label: "Governance",
+    items: [
+      { href: "/reports", label: "Reports", icon: FileText },
+      { href: "/models", label: "Models", icon: Layers },
       { href: "/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -73,7 +92,10 @@ export function Sidebar({
   const pathname = usePathname();
   const { data: health } = useApiQuery<HealthResponse>("/health", { pollMs: 30_000 });
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/overview"
+      ? pathname === "/overview"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <aside
@@ -83,7 +105,7 @@ export function Sidebar({
       )}
     >
       <div className={cn("flex h-[58px] shrink-0 items-center border-b border-line/60", collapsed && !mobile ? "justify-center px-2" : "justify-between px-4")}>
-        <Link href="/" onClick={onNavigate} aria-label="MCPGuard overview">
+        <Link href="/overview" onClick={onNavigate} aria-label="MCPGuard overview">
           <Logo compact={collapsed && !mobile} />
         </Link>
         {mobile ? (

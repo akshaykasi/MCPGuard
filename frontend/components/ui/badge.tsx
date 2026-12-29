@@ -80,22 +80,36 @@ const statusTones: Record<string, "success" | "info" | "warning" | "danger" | "n
   approved: "success",
   passed: "success",
   healthy: "success",
+  available: "success",
+  completed: "success",
+  trained: "success",
+  up_to_date: "success",
   open: "danger",
   blocked: "danger",
   untrusted: "danger",
   failed: "danger",
+  error: "danger",
+  unreachable: "danger",
   pending: "warning",
   require_approval: "warning",
+  cold_start: "warning",
+  insufficient_events: "warning",
+  degraded: "warning",
   investigating: "info",
+  contained: "violet",
+  running: "info",
   acknowledged: "info",
   resolved: "success",
   false_positive: "neutral",
   expired: "neutral",
   consumed: "violet",
+  closed: "neutral",
   disabled: "neutral",
+  not_trained: "neutral",
+  unprofiled: "neutral",
+  unavailable: "neutral",
+  skipped: "neutral",
   unknown: "neutral",
-  degraded: "warning",
-  unreachable: "danger",
 };
 
 export function StatusBadge({ status, label }: { status: string | null | undefined; label?: string }) {
@@ -118,6 +132,12 @@ export function DataOriginBadge({ origin }: { origin: string | null | undefined 
   }
   if (origin === "security_lab") {
     return <Badge tone="violet">Synthetic lab</Badge>;
+  }
+  if (origin === "evaluation") {
+    return <Badge tone="info">Evaluation</Badge>;
+  }
+  if (origin === "benchmark") {
+    return <Badge tone="info">Benchmark</Badge>;
   }
   if (origin === "demo") return <Badge tone="warning">Demo</Badge>;
   return <Badge tone="outline">{origin || "unknown"}</Badge>;

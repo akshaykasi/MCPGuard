@@ -15,6 +15,16 @@ export function formatPercent(value: number | null | undefined, fractionDigits =
   return `${value.toFixed(fractionDigits)}%`;
 }
 
+/**
+ * Format a 0..1 rate (for example recall or false-positive rate) as a
+ * percentage string. Backend evaluation metrics are fractions, whereas
+ * `formatPercent` expects an already-scaled percentage.
+ */
+export function formatRate(value: number | null | undefined, fractionDigits = 1) {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  return `${(value * 100).toFixed(fractionDigits)}%`;
+}
+
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return "—";
   const date = new Date(value);
@@ -83,6 +93,21 @@ export function safeJsonParse<T = unknown>(value: string): { ok: true; value: T 
   }
 }
 
+/** Parse a textarea value that must be a JSON object (not an array or primitive). */
+export function parseJsonRecord(
+  value: string,
+): { ok: true; value: Record<string, unknown> } | { ok: false; error: string } {
+  const trimmed = value.trim();
+  if (!trimmed) return { ok: true, value: {} };
+  const parsed = safeJsonParse<unknown>(trimmed);
+  if (!parsed.ok) return parsed;
+  const result = parsed.value;
+  if (result === null || typeof result !== "object" || Array.isArray(result)) {
+    return { ok: false, error: "Arguments must be a JSON object, for example {\"key\": \"value\"}." };
+  }
+  return { ok: true, value: result as Record<string, unknown> };
+}
+
 export function prettyJson(value: unknown) {
   try {
     return JSON.stringify(value, null, 2);
@@ -102,6 +127,12 @@ export function errorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
   return "Unexpected error";
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string | null | undefined): boolean {
+  return Boolean(value && UUID_PATTERN.test(value.trim()));
 }
 
 export function initials(name: string) {

@@ -20,18 +20,35 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-const PAGE_META: Record<string, { section: string; title: string }> = {
-  "/": { section: "Operations", title: "Overview" },
+export const PAGE_META: Record<string, { section: string; title: string }> = {
+  "/overview": { section: "Operations", title: "Overview" },
   "/traffic": { section: "Operations", title: "Live Traffic" },
+  "/graph": { section: "Operations", title: "Threat Graph" },
+  "/behavior": { section: "Operations", title: "Agent Behavior" },
   "/threats": { section: "Operations", title: "Threat Intelligence" },
   "/servers": { section: "Inventory", title: "MCP Servers" },
   "/tools": { section: "Inventory", title: "Tool Permissions" },
   "/policies": { section: "Enforcement", title: "Policies" },
-  "/lab": { section: "Enforcement", title: "Security Lab" },
+  "/approvals": { section: "Enforcement", title: "Approvals" },
+  "/incidents": { section: "Enforcement", title: "Incidents" },
+  "/incidents/": { section: "Enforcement", title: "Incident investigation" },
   "/audit": { section: "Enforcement", title: "Audit Logs" },
-  "/research": { section: "Insights", title: "Research Analytics" },
-  "/settings": { section: "Insights", title: "Settings" },
+  "/lab": { section: "Research", title: "Security Lab" },
+  "/evaluations": { section: "Research", title: "Evaluation Lab" },
+  "/research": { section: "Research", title: "Research Analytics" },
+  "/reports": { section: "Governance", title: "Reports" },
+  "/models": { section: "Governance", title: "Models" },
+  "/settings": { section: "Governance", title: "Settings" },
 };
+
+export function resolvePageMeta(pathname: string): { section: string; title: string } {
+  if (PAGE_META[pathname]) return PAGE_META[pathname];
+  const match = Object.keys(PAGE_META)
+    .filter((key) => key.endsWith("/") && pathname.startsWith(key))
+    .sort((a, b) => b.length - a.length)[0];
+  if (match) return PAGE_META[match];
+  return { section: "MCPGuard", title: "Console" };
+}
 
 export function Topbar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
   const pathname = usePathname();
@@ -41,7 +58,7 @@ export function Topbar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
     pending: number;
     oldest_pending_at: string | null;
   }>(user ? "/approvals/summary" : null, { pollMs: 30_000 });
-  const meta = PAGE_META[pathname] || { section: "MCPGuard", title: "Console" };
+  const meta = resolvePageMeta(pathname);
   const pending = approvalSummary?.pending || 0;
 
   return (
@@ -117,8 +134,10 @@ export function Topbar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
                   <Settings /> Settings
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setApprovalsOpen(true)}>
-                <UserRound /> Approval queue
+              <DropdownMenuItem asChild>
+                <Link href="/approvals">
+                  <UserRound /> Approval queue
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -27,10 +29,10 @@ import { Input, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const capabilities = [
-  { icon: ScanSearch, title: "Inspect every request", detail: "Tool arguments, responses and traffic evidence are sanitized before storage." },
-  { icon: ShieldQuestion, title: "Deny-overrides policy", detail: "Block beats approval; approval beats allow. Higher priority runs first." },
+  { icon: ScanSearch, title: "Hybrid detection", detail: "Lexical rules, a local semantic classifier, graph sequences and behavioral baselines inspect sanitized calls." },
+  { icon: ShieldQuestion, title: "Deny-overrides policy", detail: "Block beats approval; approval beats allow. Higher priority runs first, and explicit violations override scores." },
   { icon: Fingerprint, title: "Exact-argument approvals", detail: "Human decisions bind one tool and argument fingerprint, once, with expiry." },
-  { icon: LockKeyhole, title: "Least-privilege tools", detail: "Per-role, per-client ACLs, rate limits and argument constraints." },
+  { icon: LockKeyhole, title: "Least-privilege tools", detail: "Per-role, per-client ACLs, rate limits, argument constraints and integrity baselines." },
 ];
 
 export function LoginForm() {
@@ -50,7 +52,7 @@ export function LoginForm() {
     setError(null);
     try {
       await login(email.trim(), password);
-      router.replace("/");
+      router.replace("/overview");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
@@ -116,9 +118,10 @@ export function LoginForm() {
           </div>
 
           <p className="mt-8 max-w-lg text-[9.5px] leading-relaxed text-[#52647b]">
-            Research build. Detection is lexical and heuristic; risk scores are configurable
-            indicators, not calibrated probabilities. Security Lab data is synthetic and isolated
-            from live traffic.
+            Research build. Detection combines lexical rules, a local semantic classifier, graph
+            sequence analysis and behavioral baselines; risk scores are configurable indicators, not
+            calibrated probabilities. Neither the classifier nor the behavior model authorizes alone.
+            Security Lab and benchmark data are synthetic and isolated from live traffic.
           </p>
         </motion.section>
 
@@ -128,8 +131,16 @@ export function LoginForm() {
           transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto w-full max-w-[420px]"
         >
-          <div className="mb-8 lg:hidden">
-            <Logo />
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div className="lg:hidden">
+              <Logo />
+            </div>
+            <Link
+              href="/"
+              className="ml-auto inline-flex items-center gap-1.5 text-[10.5px] text-[#6d7f97] transition-colors hover:text-[#c6d3e4]"
+            >
+              <ArrowLeft className="h-3 w-3" /> Back to overview
+            </Link>
           </div>
           <div className="panel overflow-hidden">
             <div className="border-b border-line/70 px-6 pb-5 pt-6">

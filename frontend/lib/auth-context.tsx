@@ -78,8 +78,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (handledUnauthorized.current) return;
       handledUnauthorized.current = true;
       setUser(null);
-      const onLoginPage = window.location.pathname === "/login";
-      if (!onLoginPage) {
+      // The landing page and sign-in page are public: an anonymous /auth/me
+      // probe that returns 401 must not bounce a visitor away from them.
+      const publicPage =
+        window.location.pathname === "/" || window.location.pathname === "/login";
+      if (!publicPage) {
         void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
           window.location.replace("/login");
         });

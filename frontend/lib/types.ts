@@ -3,7 +3,7 @@ export type Severity = "low" | "medium" | "high" | "critical";
 export type RiskLevel = "low" | "medium" | "high" | "critical";
 export type Decision = "allow" | "block" | "require_approval";
 export type PolicyAction = "allow" | "block" | "require_approval" | "monitor";
-export type DataOrigin = "live" | "security_lab" | "demo";
+export type DataOrigin = "live" | "security_lab" | "demo" | "evaluation" | "benchmark";
 
 export interface Pagination {
   total: number;
@@ -653,6 +653,7 @@ export interface HealthResponse {
     registered_tools: number;
   };
   events: { stored: number; live_subscribers: number };
+  components?: import("@/lib/platform-types").HealthComponents;
 }
 
 export interface SecuritySocketEvent {
@@ -683,3 +684,5 @@ export interface SocketConnected {
   server_time: string;
   notice: string;
 }
+
+export * from "@/lib/platform-types";
