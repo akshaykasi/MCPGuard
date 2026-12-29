@@ -34,6 +34,7 @@ cycle started (imported as git commit `091899a`):
 | 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized in-memory replay, dashboard UI | **Done** | Synthetic incident investigated and safely replayed with no gateway side effects |
 | 9 — Testing & Hardening | Backend tests, frontend tests, lint, security scans, coverage, CI workflows, demo workflow | **Done** (CI not executed on GitHub) | Critical workflows pass automated tests; limits documented |
 | 10 — Deployment & Research | Docker/Compose assets reviewed, setup/deployment docs, research report, dataset/model cards, ADRs, ER diagram, incident playbook, disclosure, portfolio | **Done** (docs); live Docker/PostgreSQL/Neo4j/sandbox verification **Blocked** | Deployment verified or blockers documented |
+| 11 - Local pre-release hardening | ESLint cleanup, secret checks, clean-clone verification, local CI workflow validation, static Docker asset fixes | **Done** (CI not executed on GitHub; Docker unverified) | 0 ESLint warnings; clean clone passes backend/frontend gates; CI YAML validated locally |
 
 ## Known environment constraints
 
@@ -49,8 +50,11 @@ cycle started (imported as git commit `091899a`):
 - **No live Neo4j server is available.** Graph sync is explicit-only and tested
   with a fake driver; live connectivity and Cypher compatibility are unverified.
 - **No remote GitHub repository or hosting credentials** are configured. Nothing
-  has been pushed or deployed. The CI workflow is written but has not executed on
-  GitHub.
+  has been pushed or deployed. The CI workflow is written and was validated
+  locally on 2026-12-29 (see Phase 11) but has not executed on GitHub.
+- **`actionlint` is not installed.** CI workflow validation was limited to PyYAML
+  parsing, job/step structure checks, referenced path/script existence and local
+  reproduction of the Ruff, Bandit and secret-check commands.
 - **Semgrep is not installable in the backend virtualenv** because its pinned
   `mcp` dependency conflicts with `mcp==1.30.0`. Semgrep was run locally from an
   isolated tool environment (`E:\mcpguard-local\semgrep-venv`) and is a separate
@@ -88,10 +92,13 @@ b428983 ci(quality): enforce 80% backend coverage and add Semgrep scan job
 bf711ed fix(benchmark): correct semantic corpus note and regenerate artifacts
 f6b9265 docs: add ADRs, model cards, incident playbook, research report and portfolio kit
 4fd4847 docs: refresh architecture, security, benchmark and verification documentation
+17877f1 docs: finalize delivery progress tracker and documentation index
+0548c8d Harden pre-release checks and frontend lint gate
 ```
 
-A final tracker commit follows `4fd4847` to record this file. Unrelated
-pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
+Commits `17877f1` and `0548c8d` completed the tracker close-out and pre-release
+hardening; a final documentation commit records the hardening verification.
+Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 `styles.css`) were left untouched and uncommitted.
 
 ## Phase log
@@ -407,8 +414,8 @@ pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
   memo quoting an injection phrase defensively (`DET-001`). Preserved, not
   relabeled or tuned away.
 - CI workflow written (`.github/workflows/ci.yml`) for backend lint/tests/coverage,
-  Bandit, Semgrep, frontend lint/typecheck/unit/build/E2E; not executed on GitHub
-  because no remote is configured.
+  Bandit, Semgrep, frontend lint/typecheck/unit/build/E2E (locally validated in
+  Phase 11); not executed on GitHub because no remote is configured.
 
 ### Phase 10 — Documentation, research and governance close-out
 
@@ -436,6 +443,42 @@ pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 - Benchmark harness corpus note corrected and official artifacts regenerated
   (commit `bf711ed`; see Phase 7).
 
+### Phase 11 - Local pre-release hardening
+
+- Commit `0548c8d` (local; not pushed):
+  - Frontend ESLint warnings reduced 20 -> 0 without relaxing rules: removed
+    unused imports (`Incident`, `makeMetrics`) and typed 12 test fetch mocks as
+    `vi.fn<typeof fetch>`; `npm run lint` now runs `eslint --max-warnings=0`.
+  - CI workflow hardening (`.github/workflows/ci.yml`): Ruff checks
+    `../mcp_servers`; the secret-hygiene grep rejects tracked `.env*` files
+    (except `.env.example`), SQLite/DB variants and `models/behavior/` runtime
+    artifacts.
+  - Static container fixes: `backend/Dockerfile` copies `models/` and
+    `evaluation/datasets/` for the semantic layer, Evaluation Lab and health
+    summaries, and its health check probes `/api/v1/health`; `.dockerignore`
+    excludes `frontend/.env*`, `models/behavior` and `evaluation/results`.
+  - Docs: warning counts updated across README and docs; `docs/DEPLOYMENT.md`
+    documents the in-container asset layout. This remains a static review only
+    because Docker is unavailable.
+- Clean-clone verification of commit `0548c8d` (fresh local clone with no
+  `.env`, `.venv`, `node_modules`, local database or runtime artifacts; 334
+  tracked files):
+  - Backend: 82 passed, 85.06% coverage; Ruff and Bandit (`-ll`) clean.
+  - Frontend: `npm ci` (570 packages), `npm run lint` (`--max-warnings=0`),
+    `tsc --noEmit`, Vitest 11 files / 92 tests, Next.js production build and
+    Playwright 23/23 all passed (`PLAYWRIGHT_CHANNEL=msedge`).
+  - Secret checks: tracked names match only `.env.example`; the CI secret grep
+    finds no matches; content scan hits only intentional synthetic fixtures in
+    `backend/app/services/seed.py`, `backend/tests/test_masking.py`,
+    `evaluation/datasets/build_mcpbench_security.py` and the generated dataset
+    JSON.
+- Local CI workflow validation: `.github/workflows/ci.yml` parsed with PyYAML
+  (6 jobs: backend, semgrep, frontend, e2e, dependency-scan, docker-build);
+  referenced paths, npm scripts and Dockerfiles exist; local equivalents of
+  Ruff, Bandit and the secret-check regex passed (including `.env.example`
+  exclusion cases). `actionlint` is not installed, and the workflow has still
+  not run on GitHub.
+
 ## Verification snapshot (2026-12-29)
 
 | Check | Result |
@@ -456,12 +499,15 @@ pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 | Next.js production build | **Passed** (standalone output) |
 | Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; Edge locally) |
 | Alembic / seed idempotency / maintenance | Verified on SQLite |
-| Markdown links (34 files) / `git diff --check` | 0 missing targets / clean |
+| Clean-clone verification (commit `0548c8d`) | **Passed**: 334 tracked files, no `.env`/DB/runtime artifacts; backend 82 passed / 85.06% coverage, Ruff/Bandit clean; frontend `npm ci`, lint (`--max-warnings=0`), tsc, Vitest 92, build and Playwright 23 passed |
+| Secret hygiene scan | Only `.env.example` tracked among secret-like names; CI grep clean; content scan hits synthetic fixtures only |
+| Local CI workflow validation | PyYAML parse, 6 jobs/steps, paths/scripts and local Ruff/Bandit/secret-check equivalents verified; `actionlint` unavailable |
+| Markdown links (40 tracked files) / `git diff --check` | 0 missing targets / clean |
 | `docs/RESEARCH_REPORT.md` structure | Exactly 18 numbered `##` sections |
 | Docker Compose / images / live sandbox | **Not verified** — Docker absent |
 | Live PostgreSQL/Supabase | **Not verified** — SQLite/unit coverage only |
 | Live Neo4j sync | **Not verified** — fake-driver tests only |
-| GitHub Actions CI | Written; **not executed on GitHub** (no remote) |
+| GitHub Actions CI | Written and locally validated; **not executed on GitHub** (no remote) |
 
 ## Remaining external verification gates
 

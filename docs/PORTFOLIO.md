@@ -102,9 +102,11 @@ Local verification: 82 backend tests passed with 85% coverage, Ruff and Bandit
 clean, Semgrep clean from an isolated tool environment, TypeScript/ESLint
 (0 errors, 0 warnings) and production build passed, 11 Vitest files / 92 tests,
 23 Playwright E2E tests, 21/21 live gateway checks and 31/31 live demo checks.
-Docker Compose/container builds, live PostgreSQL, live Neo4j sync, live Docker
-sandbox execution and GitHub Actions execution were not verified in the original
-environment and are documented as deployment gates.
+A fresh clean clone of commit `0548c8d` passed the backend and frontend gates
+and secret checks; the CI workflow YAML was validated locally (`actionlint`
+unavailable). Docker Compose/container builds, live PostgreSQL, live Neo4j sync,
+live Docker sandbox execution and GitHub Actions execution on GitHub were not
+verified in the original environment and are documented as deployment gates.
 
 ## 3. GitHub description
 
@@ -234,7 +236,7 @@ environment and are documented as deployment gates.
 
 18. **How are lab runs, replay and incident investigation isolated?** Security Lab and Evaluation Lab use detached in-memory registries and label rows `security_lab`/`evaluation`; they never create live request events, threats, alerts or WebSocket broadcasts. Incident replay (`sanitized_in_memory_replay`) re-evaluates stored sanitized arguments using snapshot/current policies, fresh isolated rate-limit counters and current registry ACLs with no upstream call and no writes to gateway state; the report is stored as evidence with an audit row. Replay cannot recover masked content or reproduce upstream effects.
 
-19. **What are the biggest limitations or unverified paths?** The benchmark/corpora are small, synthetic, English-centric and same-author, so results are descriptive, not production accuracy or independent evidence. Risk scores are heuristics, sanitization is pattern-based, and audit/evidence can be altered by a database administrator. The backend is intentionally single-process (in-memory sessions, rate limits, WebSocket hub, tickets). Docker Compose/container builds, live PostgreSQL/Supabase migrations, live Neo4j sync, live Docker sandbox execution and GitHub Actions were not verified in this environment; there is no MFA/SSO, penetration test or fuzz/load testing.
+19. **What are the biggest limitations or unverified paths?** The benchmark/corpora are small, synthetic, English-centric and same-author, so results are descriptive, not production accuracy or independent evidence. Risk scores are heuristics, sanitization is pattern-based, and audit/evidence can be altered by a database administrator. The backend is intentionally single-process (in-memory sessions, rate limits, WebSocket hub, tickets). Docker Compose/container builds, live PostgreSQL/Supabase migrations, live Neo4j sync, live Docker sandbox execution and GitHub Actions execution on GitHub were not verified (the CI workflow was locally validated only); there is no MFA/SSO, penetration test or fuzz/load testing.
 
 20. **What would you improve next, and what did you learn?** Next: build an independently authored multilingual adversarial holdout with pre-registered thresholds and confidence intervals; add per-rule ablation and calibration; improve context-aware handling of defensive quotations on training/validation only; measure full-gateway latency under concurrency; and validate containers, PostgreSQL, Neo4j and the sandbox in staging. The main lesson was that layering learned detection is only credible when deterministic controls stay authoritative, failures degrade safely, and false positives/target misses are reported transparently.
 

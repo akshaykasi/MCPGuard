@@ -277,7 +277,8 @@ loaded locally with integrity/availability checks.
 
 **Residual:** Python dependency audit is non-blocking (`pip-audit || true`) and npm audit
 is critical-only; no SBOM, image signing or provenance attestation is included, and CI
-was not executed on GitHub in this environment. Run these in CI for production.
+was locally validated (YAML, structure and command equivalents) but not executed
+on GitHub in this environment. Run these in CI for production.
 
 ### T16 — Misconfiguration and unsafe defaults
 

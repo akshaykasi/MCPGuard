@@ -162,11 +162,13 @@ results.
 The backend image copies the committed semantic classifier (`models/`) and the
 benchmark dataset (`evaluation/datasets/`) so the semantic layer, Evaluation Lab
 and health summaries have their runtime assets in-container. Runtime
-`models/behavior/` artifacts, `evaluation/results/` and frontend `.env*` files
+`models/behavior/` artifacts, the committed benchmark reports under
+`evaluation/results/` (not read by the running app) and frontend `.env*` files
 are excluded from the build context; per-client behavior artifacts are created at
-runtime under `/app/models/behavior` (owned by the non-root `mcpguard` user).
-This asset layout was reviewed statically only; the image has not been built in
-this environment.
+runtime under `/app/models/behavior` (owned by the non-root `mcpguard` user). The
+container health check probes the canonical `/api/v1/health` endpoint. This asset
+layout was reviewed statically only; the image has not been built in this
+environment.
 
 Health checks:
 

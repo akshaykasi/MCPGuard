@@ -242,8 +242,11 @@ All benchmark numbers are descriptive measurements on small, authored, English-c
 | Demo workflow (`scripts/demo_workflow.py`) | **31 passed, 0 failed** (live local run) |
 | MCPBench-Security CLI | Test/validation/train artifacts committed under `evaluation/results/` |
 | Alembic initial migration | Verified on a fresh SQLite database |
+| Clean-clone verification (commit `0548c8d`) | Passed: 334 tracked files, no `.env`/DB/runtime artifacts; backend 82 passed / 85% coverage, Ruff/Bandit clean; frontend `npm ci`, lint (`--max-warnings=0`), TypeScript, 92 Vitest tests, production build and 23 Playwright tests |
+| Secret hygiene scan | No real credentials tracked; content hits are synthetic test/demo fixtures only; CI secret check clean |
+| Local CI workflow validation | YAML structure, referenced paths/scripts and local Ruff/Bandit/secret-check equivalents verified; `actionlint` unavailable |
 | Docker Compose / container builds / live sandbox | **Not verified** — Docker was unavailable in this environment |
-| GitHub Actions CI | Workflows written; **not executed on GitHub** (no remote configured) |
+| GitHub Actions CI | Workflow written and locally validated; **not executed on GitHub** (no remote configured) |
 
 Reproduce the main checks:
 
@@ -257,7 +260,7 @@ $env:PYTHONPATH = "E:\MCPGuard\backend"
 
 # Frontend quality gates (from frontend/)
 node node_modules/typescript/bin/tsc --noEmit
-node node_modules/eslint/bin/eslint.js .
+node node_modules/eslint/bin/eslint.js . --max-warnings=0
 node node_modules/vitest/vitest.mjs run
 node node_modules/next/dist/bin/next build
 node node_modules/@playwright/test/cli.js test

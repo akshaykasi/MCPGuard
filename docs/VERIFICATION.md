@@ -22,10 +22,13 @@ This document records what was verified for the current MCPGuard implementation 
 | Alembic initial migration + later migration | Verified on SQLite databases |
 | Seed idempotency | Verified by repeated `scripts/seed_database.py` runs |
 | Maintenance retention/dataset/benchmark | Verified on disposable and local databases |
+| Clean-clone verification (commit `0548c8d`) | **Passed**: fresh local clone, 334 tracked files, no `.env`/DB/runtime artifacts; backend 82 passed / 85.06% coverage, Ruff/Bandit clean; frontend `npm ci`, lint, TypeScript, Vitest 92, production build and Playwright 23 passed |
+| Secret hygiene scan | Only `.env.example` tracked among secret-like names; CI file-name check clean; content hits are synthetic fixtures only |
+| Local CI workflow validation | PyYAML parse, 6 jobs/steps, referenced paths/scripts and local Ruff/Bandit/secret-check equivalents verified; `actionlint` unavailable |
 | Docker Compose, container builds, live sandbox | **Not verified** — Docker was unavailable in this environment |
 | Neo4j live sync | **Not verified** — unit-tested with fake driver only |
 | PostgreSQL live schema | **Not verified** — Alembic verified on SQLite only |
-| GitHub Actions CI | Workflows written; **not executed on GitHub** (no remote configured) |
+| GitHub Actions CI | Workflow written and locally validated; **not executed on GitHub** (no remote configured) |
 
 ## Backend test suite
 
@@ -151,7 +154,7 @@ Result: `{"passed": 31, "failed": 0}`. Coverage includes server discovery/baseli
 ```powershell
 cd E:\MCPGuard\frontend
 node node_modules/typescript/bin/tsc --noEmit
-node node_modules/eslint/bin/eslint.js .
+node node_modules/eslint/bin/eslint.js . --max-warnings=0
 node node_modules/vitest/vitest.mjs run
 $env:NEXT_PUBLIC_BACKEND_URL = "http://localhost:8000"
 $env:NEXT_PUBLIC_WS_URL = "ws://localhost:8000"
@@ -167,6 +170,39 @@ node node_modules/@playwright/test/cli.js test
 - Next.js production build: passed with standalone output; public URLs are build-time (`NEXT_PUBLIC_*`), including optional `NEXT_PUBLIC_GITHUB_URL`.
 - Playwright: **23 tests passed** across `e2e/public.spec.ts`, `graph.spec.ts`, `behavior.spec.ts`, `evaluations.spec.ts` using the built app on port 3100 with Microsoft Edge (`PLAYWRIGHT_CHANNEL=msedge`). CI installs Chromium and runs without that override.
 - The dashboard uses server page wrappers with client view components and `instant = false` to avoid Next's instant-navigation warnings while data loads after session bootstrap.
+
+## Pre-release hardening (2026-12-29)
+
+Commit `0548c8d` applied the local pre-release hardening pass:
+
+- **Frontend lint gate.** The 20 ESLint warnings were removed without relaxing rules: unused imports were deleted (`frontend/lib/api.ts` `Incident`, `frontend/e2e/support/fixtures.ts` `makeMetrics`) and 12 test fetch mocks were typed as `vi.fn<typeof fetch>`. `npm run lint` now runs `eslint --max-warnings=0`, so warnings fail the gate.
+- **CI hardening.** `.github/workflows/ci.yml` now runs `ruff check app tests ../scripts ../mcp_servers`, matching the verified local command, and the secret-hygiene step rejects tracked `.env*` files (except `.env.example`), `.db`/`.sqlite`/`.sqlite3` variants (including `-wal`/`-shm`) and `models/behavior/` runtime artifacts.
+- **Static container fixes.** `backend/Dockerfile` copies the committed `models/` and `evaluation/datasets/` assets needed by the semantic layer, Evaluation Lab and health summaries, and its health check probes `/api/v1/health`. `.dockerignore` excludes `frontend/.env*`, `models/behavior` and `evaluation/results`. These container edits are statically reviewed only; Docker remains unavailable, so no image was built.
+
+### Clean-clone verification
+
+A fresh local clone of commit `0548c8d` was created without ignored files (no `.env`, `.venv`, `node_modules`, SQLite database or runtime behavior artifacts; 334 tracked files) and all gates were run in it:
+
+| Gate | Result |
+| --- | --- |
+| Backend pytest with coverage | **82 passed**, **85.06% coverage** (gate >= 80%) |
+| Ruff / Bandit (`-ll`) | Clean / clean |
+| Frontend `npm ci` | Completed (570 packages) from the lockfile |
+| Frontend ESLint (`npm run lint`) | Clean with `--max-warnings=0` |
+| Frontend TypeScript (`tsc --noEmit`) | Passed |
+| Frontend Vitest | **11 files / 92 tests passed** |
+| Next.js production build | Passed (standalone output) |
+| Playwright E2E (`PLAYWRIGHT_CHANNEL=msedge`) | **23 passed** |
+
+### Secret checks
+
+- `git ls-files` for the clean clone (334 files) matched only `.env.example` among secret-like file names; no `.env*` file, database file or `models/behavior/` runtime artifact is tracked.
+- The CI secret-check pipeline (excluding `.env.example`) returned no matches and passed synthetic cases covering `.env`, `frontend/.env.local`, `backend/.env.production`, `.db`, `.sqlite3-wal` and `models/behavior/`.
+- A content scan for AWS keys, GitHub/OpenAI/Slack tokens, Google API keys and private-key headers found only intentional synthetic fixtures in `backend/app/services/seed.py`, `backend/tests/test_masking.py`, `evaluation/datasets/build_mcpbench_security.py` and the generated `evaluation/datasets/mcpbench_security_v1.json`. No real credentials were found.
+
+### Local CI workflow validation
+
+`.github/workflows/ci.yml` was parsed with PyYAML and checked structurally: six jobs (`backend`, `semgrep`, `frontend`, `e2e`, `dependency-scan`, `docker-build`) each have a runner and steps with either `uses` or `run`; the referenced `backend/requirements-dev.txt`, `frontend/package-lock.json`, `backend/Dockerfile`, `frontend/Dockerfile` and npm scripts (`lint`, `test:run`, `build`, `test:e2e`) exist. The local equivalents of the backend lint, Bandit and secret-check commands passed. `actionlint` is not installed, so no dedicated workflow linter was run, and the workflow has still **not executed on GitHub**.
 
 ## Browser-verified workflows (manual and automated)
 
@@ -201,12 +237,12 @@ The following have been exercised against the running stack at `http://localhost
 ## Production build and containers
 
 - `frontend/.next/standalone` is produced by the Next.js build.
-- `backend/Dockerfile` uses a non-root user, a health check and an entrypoint that can run Alembic and explicit seeding.
+- `backend/Dockerfile` uses a non-root user, a health check on `/api/v1/health`, and an entrypoint that can run Alembic and explicit seeding; it copies the committed `models/` and `evaluation/datasets/` assets. `.dockerignore` excludes `frontend/.env*`, `models/behavior` and `evaluation/results`.
 - `frontend/Dockerfile` uses multi-stage npm build and the standalone server.
 - `docker-compose.yml` defines PostgreSQL 17, backend and frontend with health-gated dependencies and required secrets.
-- `.github/workflows/ci.yml` defines jobs for backend (Ruff, Bandit, pytest coverage ≥ 80%), Semgrep (Python + TypeScript), frontend (ESLint, tsc, Vitest, build), Playwright E2E, dependency/secret hygiene and container image builds (build only, not pushed). `pip-audit` is non-blocking (`|| true`); npm audit is `--omit=dev --audit-level=critical`.
+- `.github/workflows/ci.yml` defines jobs for backend (Ruff, Bandit, pytest coverage >= 80%), Semgrep (Python + TypeScript), frontend (ESLint with `--max-warnings=0`, tsc, Vitest, build), Playwright E2E, dependency/secret hygiene and container image builds (build only, not pushed). `pip-audit` is non-blocking (`|| true`); npm audit is `--omit=dev --audit-level=critical`. The workflow was validated locally on 2026-12-29 (see Pre-release hardening above).
 
-**Docker was not installed in the original environment, and no remote GitHub repository is configured.** Container builds, Compose orchestration, the live sandbox path and GitHub Actions execution were not run. Only the local commands above were executed. Treat container, managed-database, Neo4j and CI execution as required deployment gates; see [DEPLOYMENT.md](DEPLOYMENT.md).
+**Docker is still unavailable in this environment, and no remote GitHub repository is configured.** Container builds, Compose orchestration, the live sandbox path and GitHub Actions execution on GitHub were not run. The CI workflow was parsed and structurally validated locally and the local command equivalents were executed; the Dockerfile and `.dockerignore` fixes are statically reviewed and unbuilt. Treat container, managed-database, Neo4j and CI execution as required deployment gates; see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Negative checks performed
 
@@ -228,7 +264,7 @@ The following have been exercised against the running stack at `http://localhost
 ## Residual verification gaps
 
 - Docker Compose, container image builds, live PostgreSQL, live Neo4j sync and live Docker sandbox execution were not exercised.
-- GitHub Actions workflows were not executed on GitHub.
+- GitHub Actions workflows were validated locally (PyYAML parse, job/step structure, paths/scripts and local command equivalents) but `actionlint` was unavailable and the workflow was not executed on GitHub.
 - No independent penetration test, DAST, fuzzing, load/soak or chaos testing.
 - Behavioral benchmark baselines are fitted per scenario in untimed preparation; online training is covered by tests and the demo, not the benchmark.
 - Email notifications are preferences only; no external delivery is implemented.

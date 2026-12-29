@@ -111,7 +111,7 @@ These are application-level invariants. They do not survive a compromised host, 
 
 ### Secrets at rest and in logs
 
-- `.env` is git-ignored; `*.db` files and runtime behavior artifacts are ignored. Never commit generated secrets.
+- `.env` is git-ignored; `*.db` files and runtime behavior artifacts are ignored. Never commit generated secrets. The CI secret-hygiene check rejects tracked `.env*` files (except `.env.example`), database variants and `models/behavior/`; a local scan of tracked files found no real credentials (only synthetic test/demo fixtures).
 - Known secret formats (API keys, private keys, JWTs, bearer tokens, connection strings, credential assignments) and sensitive field names are masked before persistence, export and WebSocket broadcast. PII formats are masked as well.
 - Masking is deterministic and independent of detection-rule toggles so disabling a detector cannot disable sanitization. It is pattern-based and can miss unknown formats or context-dependent data.
 - Incident evidence snapshots keep detached policy documents (including matching regexes) to support replay, and sanitized event snapshots. Access to incidents and exports is RBAC-controlled and audited.
@@ -199,9 +199,10 @@ Preserve evidence in a way that does not copy real secrets into tickets or chat.
 - Backend tests cover authentication, approvals, gateway enforcement, policy semantics, semantic detection, graph analysis, behavioral analytics, benchmark integrity, incident replay, reports/models/sandbox/health, lab isolation, masking and management workflows. Current local result: **82 passed**, **85% coverage** (gate 80%).
 - Static analysis: **Ruff** clean, **Bandit** clean (`-ll`), **Semgrep** (`p/python`, `p/typescript`, `p/secrets`) clean locally. Semgrep is **not** in backend requirements because it pins an incompatible `mcp` dependency; it runs from an isolated tool environment and in a dedicated CI job.
 - Frontend: TypeScript `tsc --noEmit` clean, ESLint 0 errors, 0 warnings (`--max-warnings=0`), **Vitest 11 files / 92 tests passed**, **Playwright 23 tests passed** across 4 specs, production Next.js build passed.
+- Clean-clone verification of commit `0548c8d` (fresh local clone with 334 tracked files and no ignored artifacts) passed backend 82 tests / 85.06% coverage, Ruff/Bandit, frontend `npm ci` + lint (`--max-warnings=0`) + tsc + 92 Vitest tests + production build + 23 Playwright tests, and secret checks.
 - Real MCP gateway suite (`scripts/verify_gateway.py`) 21/21 checks; synthetic demo workflow (`scripts/demo_workflow.py`) 31/31 checks.
 - Dependencies are pinned in `backend/requirements.txt` and `frontend/package-lock.json`. No SBOM, image signing or blocking Python dependency vulnerability audit is included.
-- CI workflows in `.github/workflows/ci.yml` encode backend lint/Bandit/pytest+coverage, Semgrep, frontend lint/typecheck/Vitest/build, Playwright E2E, dependency/secret hygiene and container builds. They were **not executed on GitHub** because no remote is configured.
+- CI workflows in `.github/workflows/ci.yml` encode backend lint/Bandit/pytest+coverage, Semgrep, frontend lint (`--max-warnings=0`)/typecheck/Vitest/build, Playwright E2E, dependency/secret hygiene and container builds. The workflow YAML, structure, referenced paths/scripts and local command equivalents were validated locally on 2026-12-29 (`actionlint` unavailable); the workflow was **not executed on GitHub** because no remote is configured.
 - Security-relevant defaults are conservative: HTTP upstreams are denied unless allowlisted, stdio entrypoints are confined to a root, tool access is default deny, semantic/behavior models never block alone, sandbox is disabled and fail-closed, and production startup rejects a missing JWT secret or default admin password.
 - This project does not claim independent review. Treat new detection rules, policy changes, model artifacts and upstream registrations as code changes requiring review and regression testing.
 

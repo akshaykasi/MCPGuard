@@ -17,7 +17,7 @@ This page states the limits that matter when deciding whether and how to deploy 
 | High availability / multiple replicas | **Not supported** as-is (in-process sessions, rate limits, WebSocket hub, ticket replay store). |
 | Load, soak, fuzz, chaos testing | Not performed. |
 | Independent penetration test / DAST | Not performed. |
-| Static analysis | Ruff, Bandit (`-ll`) and Semgrep (`p/python`, `p/typescript`, `p/secrets`) were run locally and pass on the repository as of 2026-12-29. GitHub Actions workflows are written but **were not executed on GitHub** (no remote configured). |
+| Static analysis | Ruff, Bandit (`-ll`) and Semgrep (`p/python`, `p/typescript`, `p/secrets`) were run locally and pass on the repository as of 2026-12-29. GitHub Actions workflows are written and were locally validated (YAML, structure, paths and command equivalents) but **were not executed on GitHub** (no remote configured; `actionlint` unavailable). |
 | Dependency scanning | `pip-audit` is non-blocking (`|| true`) and `npm audit` runs at `--critical` in the written CI; no SBOM, image signing or provenance attestation. |
 | Automated browser suite | Committed and run: 11 Vitest files (92 tests) and 4 Playwright specs (23 tests). |
 | Compliance certification (SOC 2, ISO 27001, HIPAA, etc.) | None. |
@@ -128,7 +128,7 @@ Treat the container, managed-database and Neo4j paths as deployment gates: build
 ## 10. Security assurance gaps
 
 - No independent penetration test, threat-model review or external code audit.
-- Automated static analysis (Ruff, Bandit, Semgrep) runs locally; CI workflows are written but not executed on GitHub in this environment.
+- Automated static analysis (Ruff, Bandit, Semgrep) runs locally; CI workflows were locally validated but not executed on GitHub in this environment.
 - No DAST, fuzzing of the MCP transport, policy parser, sanitizer or schema validator, load/soak testing, or live PostgreSQL/Neo4j/Docker integration tests.
 - No SBOM, image signing or provenance attestation; dependency audit is informational/non-blocking for Python.
 - No formal verification of the policy engine, approval state machine or sandbox settings.
