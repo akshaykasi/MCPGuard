@@ -67,12 +67,47 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
       - name: Unit tests
-        run: npm test -- --run
+        run: npm run test:run
       - name: Production build
         env:
           NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
           NEXT_PUBLIC_WS_URL: ws://localhost:8000
+          NEXT_PUBLIC_GITHUB_URL: ${{ vars.NEXT_PUBLIC_GITHUB_URL }}
         run: npm run build
+
+  e2e:
+    name: Frontend end-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Production build
+        env:
+          NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
+          NEXT_PUBLIC_WS_URL: ws://localhost:8000
+          NEXT_PUBLIC_GITHUB_URL: ${{ vars.NEXT_PUBLIC_GITHUB_URL }}
+        run: npm run build
+      - name: Playwright tests
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
 
   dependency-scan:
     name: Dependency and secret hygiene
@@ -109,4 +144,4 @@ jobs:
       - name: Build backend image
         run: docker build -f backend/Dockerfile -t mcpguard-api:ci .
       - name: Build frontend image
-        run: docker build -f frontend/Dockerfile -t mcpguard-web:ci --build-arg NEXT_PUBLIC_BACKEND_URL=http://localhost:8000 --build-arg NEXT_PUBLIC_WS_URL=ws://localhost:8000 frontend
+        run: docker build -f frontend/Dockerfile -t mcpguard-web:ci --build-arg NEXT_PUBLIC_BACKEND_URL=http://localhost:8000 --build-arg NEXT_PUBLIC_WS_URL=ws://localhost:8000 --build-arg NEXT_PUBLIC_GITHUB_URL=${{ vars.NEXT_PUBLIC_GITHUB_URL }} frontend
