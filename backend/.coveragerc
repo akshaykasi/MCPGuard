@@ -1,0 +1,4 @@
+[run]
+# SQLAlchemy's async bridge executes handlers inside greenlets; coverage must
+# follow greenlet switches or async endpoint bodies are reported as missed.
+concurrency = greenlet

@@ -34,7 +34,8 @@ DOCKER_PROBE_CACHE_SECONDS = 10.0
 KILL_TIMEOUT_SECONDS = 5.0
 MAX_OUTPUT_CHARS = 16_000
 SANDBOX_USER = "65534:65534"
-TMPFS_OPTIONS = "/tmp:rw,noexec,nosuid,size=16m"
+# Container-side tmpfs mount option, not a host temp directory (B108 false positive).
+TMPFS_OPTIONS = "/tmp:rw,noexec,nosuid,size=16m"  # nosec B108
 
 SANDBOX_NOTES = [
     "Code is passed to `python -I -` on stdin and is never interpolated into the Docker command line or a shell.",
