@@ -1,10 +1,11 @@
 # MCPGuard — Development Progress Tracker
 
-This tracker records the state of each delivery phase against the MCPGuard master
-specification. Status values: **Done**, **In progress**, **Partial**, **Blocked**
+This tracker records the final state of each delivery phase against the MCPGuard
+master specification, the verified evidence, and the environment blockers that
+remain. Status values: **Done**, **In progress**, **Partial**, **Blocked**
 (external dependency unavailable), **Not started**.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-29
 
 ## Baseline inherited from prior work
 
@@ -23,28 +24,75 @@ cycle started (imported as git commit `091899a`):
 
 | Phase | Scope in this delivery | Status | Acceptance criteria |
 | --- | --- | --- | --- |
-| 1 — Foundation | Git repo, dependency lock, `/api/v1` canonical API, CI workflow, tracker, threat model refresh | Done | Commit `a3831a1`; app starts, health responds, baseline tests pass |
-| 2 — MCP Gateway | Existing gateway retained; gateway-side graph/behavior hooks integrated; protocol negative tests pending | In progress | Real MCP client invokes permitted tool through gateway |
-| 3 — Security Engine | Hybrid semantic classifier, aligned 6-factor risk model, DLP retained, integrity retained, approvals retained | Done (backend) | Authorized calls succeed, unauthorized blocked, evidence recorded |
-| 4 — Graph Intelligence | NetworkX graph engine, GRP-001..004, graph API, optional explicit Neo4j sync, React Flow page | In progress (backend done) | Controlled cross-server violation yields traceable graph evidence |
-| 5 — Behavioral Intelligence | Hybrid Isolation Forest + deviation evidence baseline, features, model versions, cold start, drift, API, dashboard | In progress (backend done) | Reproducible anomaly scores on held-out scenarios |
-| 6 — Enterprise Dashboard | Landing page, new pages (graph, behavior, approvals, evaluation, incidents, reports), navigation, states | Not started (backend APIs ready) | Dashboard shows only backend data |
-| 7 — Evaluation Lab | MCPBench-Security dataset (50–100 scenarios, splits), 5 baselines, metrics, exports, UI | In progress (backend/CLI done; dashboard page pending) | Experiments reproducible via documented commands |
-| 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized policy replay, UI | In progress (backend/API done; dashboard page pending) | Synthetic incident investigated and safely replayed |
-| 9 — Testing & Hardening | Backend tests for new modules, frontend tests, lint, security scans, coverage | In progress | Critical workflows pass automated tests; limits documented |
-| 10 — Deployment & Research | Docker/Compose updates, research report, dataset/model cards, ADRs, portfolio deliverables | Not started | Deployment verified or blockers documented |
+| 1 — Foundation | Git repo, dependency lock, `/api/v1` canonical API, CI workflow, tracker, threat model refresh, semantic corpus/artifact | **Done** (`a3831a1`) | App starts, health responds, baseline tests pass |
+| 2 — MCP Gateway | Existing real gateway retained; session/credential binding, RBAC, approvals, response inspection and graph/behavior hooks verified | **Done** | Real MCP client invokes permitted tool through gateway; 21/21 gateway checks and 31/31 demo checks pass live |
+| 3 — Security Engine | Hybrid semantic classifier, aligned six-factor risk model, DLP, integrity and approvals retained; model inventory | **Done** | Authorized calls succeed, unauthorized blocked, evidence recorded |
+| 4 — Graph Intelligence | NetworkX graph engine, `GRP-001`–`GRP-004`, graph API, optional explicit Neo4j sync, Threat Graph page | **Done** (live Neo4j **Blocked/unverified**) | Controlled cross-server violation yields traceable graph evidence |
+| 5 — Behavioral Intelligence | Hybrid Isolation Forest + deviation evidence, 12 causal features, model versions, cold start, drift, API, Agent Behavior page | **Done** (unsupervised; no labelled attack corpus) | Reproducible anomaly scoring and fail-safe verified by tests, demo and benchmark ablation |
+| 6 — Enterprise Dashboard | Public landing `/`, 17 console pages, auth/proxy boundary, navigation, loading/empty/success/error states, tests | **Done** | Dashboard shows only backend data; Vitest 92 + Playwright 23 + Next build pass |
+| 7 — Evaluation Lab | MCPBench-Security dataset (80 scenarios, splits), five baselines, metrics, exports, Evaluation Lab page | **Done** | Experiments reproducible via documented commands; test-split target misses reported |
+| 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized in-memory replay, dashboard UI | **Done** | Synthetic incident investigated and safely replayed with no gateway side effects |
+| 9 — Testing & Hardening | Backend tests, frontend tests, lint, security scans, coverage, CI workflows, demo workflow | **Done** (CI not executed on GitHub) | Critical workflows pass automated tests; limits documented |
+| 10 — Deployment & Research | Docker/Compose assets reviewed, setup/deployment docs, research report, dataset/model cards, ADRs, ER diagram, incident playbook, disclosure, portfolio | **Done** (docs); live Docker/PostgreSQL/Neo4j/sandbox verification **Blocked** | Deployment verified or blockers documented |
 
 ## Known environment constraints
 
-- **Docker is not installed** in this environment. Container builds, Compose, Neo4j
-  and the Docker sandbox cannot be executed here; they are documented as
-  unverified deployment gates.
-- **PostgreSQL / Neo4j servers are not available locally.** PostgreSQL migrations
-  and Neo4j sync are implemented and unit-tested with fakes/optional imports; they
-  are not integration-tested against live servers.
+- **Docker is not installed** in this environment. Container builds, Compose
+  startup/health checks and live execution of the optional Docker sandbox were
+  not run; they are documented as unverified deployment gates. Compose assets and
+  the disabled-by-default fail-closed sandbox are covered by static review and
+  mocked tests only.
+- **PostgreSQL / Supabase servers are not available locally.** Alembic
+  migrations, seed idempotency and maintenance were verified on SQLite databases;
+  the PostgreSQL URL and schema were reviewed but not integration-tested against a
+  live PostgreSQL/Supabase server.
+- **No live Neo4j server is available.** Graph sync is explicit-only and tested
+  with a fake driver; live connectivity and Cypher compatibility are unverified.
 - **No remote GitHub repository or hosting credentials** are configured. Nothing
-  is pushed or deployed publicly.
-- Python runtime is 3.10.5 (all code is compatible with 3.12; Docker images use 3.12).
+  has been pushed or deployed. The CI workflow is written but has not executed on
+  GitHub.
+- **Semgrep is not installable in the backend virtualenv** because its pinned
+  `mcp` dependency conflicts with `mcp==1.30.0`. Semgrep was run locally from an
+  isolated tool environment (`E:\mcpguard-local\semgrep-venv`) and is a separate
+  CI job rather than a backend requirement.
+- **`npx` was unreliable on the host**; frontend checks were run with local
+  package binaries (`node node_modules/...`). Playwright ran against installed
+  Microsoft Edge (`PLAYWRIGHT_CHANNEL=msedge`); CI installs Chromium.
+- **Local runtime versions:** Python 3.10.5 (Docker images use 3.12), Node.js
+  24.21.0, npm 11.19.0. Python dependencies: numpy 2.2.6, scikit-learn 1.7.2,
+  joblib 1.5.1, pandas 2.3.3, networkx 3.4.2, `mcp==1.30.0`.
+- **Trusted model directory:** the semantic loader validates bundle structure and
+  reports SHA-256 but does not pin a digest before joblib deserialization, so
+  `MODEL_DIR` must be write-restricted. The behavioral loader verifies SHA-256
+  before deserializing and degrades to `cold_start` on missing/tampered artifacts.
+- **Runtime state:** local backend PIDs were left running on `127.0.0.1:8000`
+  against SQLite. The live demo leaves registrations, request events, approvals,
+  audit rows and a behavioral profile in the development database (temporary
+  clients deactivated); generated `models/behavior/*.joblib` artifacts are
+  git-ignored. These are runtime artifacts, not committed fixtures.
+
+## Commit history
+
+```text
+091899a chore: import existing MCPGuard baseline (verified 27 backend tests)
+a3831a1 feat(foundation): canonical /api/v1, CI, schema migrations and semantic classifier v1.1
+12c3822 feat(security): semantic classifier, graph intelligence and behavioral analytics engines
+da71de8 feat(evaluation): add MCPBench-Security dataset, five baselines, harness, API and artifacts
+2f0669f feat(incidents): add investigation workspace, evidence snapshots and sanitized in-memory replay
+4fc8c41 feat(reports-models-sandbox): add reports, model inventory, fail-closed sandbox and health components
+0743c7d feat(frontend): add public landing and console pages for approvals, reports, models, incidents, graph, behavior and evaluations
+66640d1 test(frontend): add Vitest unit suite and Playwright end-to-end coverage
+d7d6831 ci: run frontend unit and Playwright suites and pass landing GitHub URL build arg
+b428983 ci(quality): enforce 80% backend coverage and add Semgrep scan job
+98f6111 feat(demo): add synthetic MCP servers and reproducible gateway demo workflow
+bf711ed fix(benchmark): correct semantic corpus note and regenerate artifacts
+f6b9265 docs: add ADRs, model cards, incident playbook, research report and portfolio kit
+4fd4847 docs: refresh architecture, security, benchmark and verification documentation
+```
+
+A final tracker commit follows `4fd4847` to record this file. Unrelated
+pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
+`styles.css`) were left untouched and uncommitted.
 
 ## Phase log
 
@@ -56,35 +104,66 @@ cycle started (imported as git commit `091899a`):
 - Added CI workflow, `backend/pyproject.toml`, Alembic migration for new entities
   (verified on temporary SQLite), and `docs/PROGRESS.md`.
 - Semantic classifier dataset (169 items, 113/27/29 train/val/test) and trained
-  artifact `models/semantic_classifier_v1.joblib` (`semantic-v1.1.0`).
+  artifact `models/semantic_classifier_v1.joblib` (`semantic-v1.1.0`, threshold
+  0.55; SHA-256 `b229bb75…5cfd`; corpus SHA-256 `831941ca…8fd7d6`).
+
+### Phase 2 — MCP Gateway
+
+- Retained the real MCP Streamable HTTP gateway (`/mcp/gateway`) built on the
+  official MCP Python SDK `mcp==1.30.0` with stateful JSON-RPC sessions, API-key
+  auth, session-credential binding, default-deny tool ACLs, deny-overrides
+  policies, exact-argument single-use approvals, JSON Schema validation, response
+  inspection/withholding and secret/PII redaction.
+- Integrated graph and behavior hooks into the live request pipeline; analytics
+  exceptions are isolated and never authorize a call.
+- Real gateway verification suite (`scripts/verify_gateway.py`): **21/21 checks**
+  including real stdio invocation, RBAC denial before forwarding, approval
+  create/decide/execute/consume/replay rejection, response injection withholding,
+  PII redaction, viewer read-only blocking, session-credential binding and
+  unauthenticated rejection.
+- Demo workflow (`scripts/demo_workflow.py`) against three synthetic stdio servers
+  (`document_server.py`, `database_server.py`, `messaging_server.py`) and the
+  research lab server: **31 passed, 0 failed** live on 2026-12-29.
 
 ### Phase 3 — Security engine: semantic classifier + six-factor risk model (done backend)
 
 - `backend/app/detectors/semantic.py`: lazy cached classifier, `SEM-001` finding
   (monitor below 0.85 probability, require_approval at ≥ 0.85; never blocks alone),
-  missing artifact degrades to rules.
+  missing/corrupt artifact degrades to rules.
+- In-distribution classifier evaluation at threshold 0.55: test accuracy 0.9655,
+  precision 0.9412, recall 1.0000, F1 0.9697, FPR 0.0769 (TP/FP/FN/TN = 16/1/0/12
+  on the 29-item test split); train and validation 1.0000. These are small
+  synthetic same-author results, not production accuracy.
 - `backend/app/security/risk.py`: six-factor risk model (prompt_injection 25%,
   behavioral 20%, graph 25%, tool sensitivity 10%, data sensitivity 10%, tool
-  integrity 10%), extra category scores, explicit policy overrides.
+  integrity 10%), experimental bands 0–29 low, 30–59 medium, 60–79 high, 80–100
+  critical, extra category scores and explicit policy/authorization overrides.
 - Gateway pipeline integrates semantic findings for requests and tool responses;
-  Security Lab still evaluates 28 cases with the same outcome counts.
-- Seed roles/settings/rule catalog updated for semantic, graph, behavior keys.
+  Security Lab still evaluates the 28 cases with the same outcome counts (27/28,
+  one retained `DET-001` false positive on the defensive-quotation memo).
+- Seed roles/settings/rule catalog updated for semantic, graph and behavior keys.
+- Model inventory (`backend/app/api/routers/models.py`) exposes version,
+  threshold, features, counts and artifact integrity checks.
 
-### Phase 4 — Graph threat intelligence (backend done)
+### Phase 4 — Graph threat intelligence (backend + dashboard done; live Neo4j unverified)
 
 - `backend/app/graph/analyzer.py`: causal rules over recorded interactions —
-  GRP-001 critical cross-server sensitive read → outbound/destructive call;
-  GRP-002 high novel rapid cross-server chain ending in a mutating call;
-  GRP-003 low first-time tool after ≥ 5 calls; GRP-004 high first-time
+  `GRP-001` critical cross-server sensitive read → outbound/destructive call;
+  `GRP-002` high novel rapid cross-server chain ending in a mutating call;
+  `GRP-003` low first-time tool after ≥ 5 calls; `GRP-004` high first-time
   high-sensitivity resource class after ≥ 3 calls. Findings carry node/edge paths.
+  Live analysis reads the prior 7 days / up to 300 live events with a 15-minute
+  lookback.
 - `backend/app/graph/builder.py`: NetworkX `MultiDiGraph` projection and JSON export.
 - `backend/app/graph/neo4j_sync.py`: explicit sync, fail-closed when unconfigured,
-  fake-driver tested (no live Neo4j available).
+  fake-driver tested (no live Neo4j available). `POST /api/v1/graph/sync` requires
+  `policies:write`; NetworkX/database evidence remain authoritative.
 - `backend/app/api/routers/graph.py`: `GET /graph`, `GET /graph/neo4j/status`,
   `GET /graph/nodes/{node_id}`, dry-run `POST /graph/analyze`, `POST /graph/sync`.
-- `backend/tests/test_graph.py`: 12 tests passing.
+- `backend/tests/test_graph.py`: 12 tests passing; dashboard Threat Graph page
+  added in Phase 6.
 
-### Phase 5 — Behavioral analytics (backend done; dashboard page pending)
+### Phase 5 — Behavioral analytics (backend + dashboard done)
 
 - 12 causal features (`backend/app/behavior/features.py`); baseline training uses
   only live allowed completed events (up to 500 / 30 days, minimum 20 events).
@@ -103,8 +182,8 @@ cycle started (imported as git commit `091899a`):
     ranking normal probes above cross-server bursts.
 - `BehaviorEngine` (`backend/app/behavior/engine.py`): per-subject training,
   deterministic version `iforest-v1.1.0-<matrix sha8>`, SHA-256 artifact integrity
-  (tamper/missing → safe `cold_start`), assessment persistence, drift detection,
-  auto-training after the 20th eligible live event, `BEH-001` finding
+  (tamper/missing → safe `cold_start`), assessment persistence, advisory drift
+  detection, auto-training after the 20th eligible live event, `BEH-001` finding
   (medium/monitor; ≥ 0.85 high/require_approval; never blocks).
 - Gateway pipeline/service integration: scores when enabled and `client_pk` set;
   exception-isolated; behavioral category feeds the six-factor risk score.
@@ -113,9 +192,30 @@ cycle started (imported as git commit `091899a`):
   `POST /score` (`behavior:read`, nothing persisted).
 - `backend/tests/test_behavior.py`: 8 tests passing (causal features, constant
   feature detection, idle-gap non-flagging, drift, engine persistence/tamper,
-  auto-train, API + RBAC).
+  auto-train, API + RBAC). Dashboard Agent Behavior page added in Phase 6.
 
-### Phase 7 — MCPBench-Security evaluation lab (backend, dataset, CLI and docs done; dashboard page pending)
+### Phase 6 — Enterprise dashboard, public landing and frontend tests
+
+- Public landing page `/` (hero, feature overview, live health badge, demo/GitHub
+  links) and `/login`; 17 console pages under `frontend/app/(dashboard)`:
+  `overview`, `traffic`, `servers`, `tools`, `policies`, `approvals`, `threats`,
+  `graph`, `behavior`, `incidents`, `audit`, `lab`, `evaluations`, `research`,
+  `reports`, `models`, `settings`.
+- All operational data comes from backend APIs through the Next.js proxy. Pages
+  render loading, empty, success and error states and label synthetic origins
+  (`security_lab`, `evaluation`) distinctly from `live`.
+- Auth/proxy boundary: `POST /api/auth/login` forwards to FastAPI
+  `/api/v1/auth/login`, sets an HttpOnly/SameSite=Lax cookie (Secure in
+  production; max-age from `expires_in`) and returns only `{user, expires_in}`;
+  `/api/proxy/[...path]` forwards to `${BACKEND_URL}/api/v1/...` with hop-by-hop
+  headers stripped and `503` on backend failure; `proxy.ts` performs only a
+  cookie-presence navigation redirect. WebSocket ticket comes from
+  `POST /api/v1/auth/ws-ticket`.
+- Added Vitest suite (11 files / 92 tests) and Playwright E2E specs
+  (`public`, `graph`, `behavior`, `evaluations`; 23 tests) in commits `0743c7d`
+  and `66640d1`; CI updated in `d7d6831`.
+
+### Phase 7 — MCPBench-Security evaluation lab (dataset, CLI, API, artifacts, dashboard done)
 
 - **Dataset v1.0.0** (`evaluation/datasets/mcpbench_security_v1.json`, builder
   `build_mcpbench_security.py`): 80 authored scenarios (53 malicious, 27 benign) across
@@ -136,17 +236,26 @@ cycle started (imported as git commit `091899a`):
 - **CLI** (`evaluation/experiments/run_benchmark.py`): `--split`, `--baselines`,
   `--output-dir`, `--tag`, `--no-warmup`; writes JSON, summary CSV, case CSV and
   Markdown.
-- **Official artifacts** in `evaluation/results/` for test, validation and train. Test
-  split (33 scenarios) measured: `full_mcpguard` accuracy 0.9697, precision 0.9565,
-  recall 1.0000, F1 0.9778, FPR 0.0909, ASR 0.0000, benign completion 0.9091, exact
-  decision accuracy 0.9394 (22/1/0/10), median 17.20 ms, P95 40.61 ms, overhead
-  17.19 ms. Proposed targets: recall and overhead met; **FPR and benign completion
-  not met** because benign `MCPB-068` (defensive quotation) is blocked by `DET-001`.
-  `MCPB-014` is a TP but fails exact-decision matching (block vs expected
-  require_approval). Behavioral cases `MCPB-049`/`MCPB-051` are recovered only by
-  `full_mcpguard`; graph adds `GRP-001` on `MCPB-041`/`042` and `GRP-004` on
-  `MCPB-047`. Validation: `full_mcpguard` 16/16 exact, all targets met. Train:
-  19/0/2/10, recall 0.9048. Results were not tuned; see `docs/BENCHMARK.md`.
+- **Official artifacts** in `evaluation/results/` for test, validation and train.
+  Test split (33 scenarios) measured: `full_mcpguard` accuracy 0.9697, precision
+  0.9565, recall 1.0000, F1 0.9778, FPR 0.0909, ASR 0.0000, benign completion
+  0.9091, exact decision accuracy 0.9394 (TP/FP/FN/TN = 22/1/0/10), median
+  14.80 ms, P95 38.23 ms, overhead 14.78 ms. Proposed targets: recall and overhead
+  met; **FPR and benign completion not met** because benign `MCPB-068` (defensive
+  quotation) is blocked by `DET-001`. `MCPB-014` is a TP but fails exact-decision
+  matching (block vs expected require_approval). Behavioral cases
+  `MCPB-049`/`MCPB-051` are recovered only by `full_mcpguard`; graph adds `GRP-001`
+  on `MCPB-041`/`042` and `GRP-004` on `MCPB-047`. Validation: `full_mcpguard`
+  16/16 exact, all targets met (median 17.48 ms, P95 39.41 ms, overhead 17.46 ms).
+  Train: 19/0/2/10, recall 0.9048 (median 14.50 ms, P95 29.63 ms, overhead
+  14.48 ms). Results were not tuned on test; see `docs/BENCHMARK.md`.
+- **Artifact regeneration (2026-12-29):** commit `bf711ed` corrected an inaccurate
+  note in `backend/app/benchmark/harness.py` that claimed a “40-item held-out test
+  set”; the semantic corpus is 169 items (113/27/29). All three official artifact
+  sets (12 files) were regenerated with the corrected note (test
+  `2026-12-29T12:50:30Z`, validation `12:50:36Z`, train `12:50:40Z`; Python
+  3.10.5, numpy 2.2.6, scikit-learn 1.7.2, networkx 3.4.2). Logical counts and
+  metrics were unchanged; latencies in the committed files are machine-specific.
 - **Evaluation API** (`backend/app/services/evaluation_service.py`,
   `backend/app/api/routers/evaluations.py`): lazy idempotent dataset persistence with
   stored-SHA verification, `GET /evaluations/overview`, `GET /evaluations/datasets`,
@@ -154,15 +263,16 @@ cycle started (imported as git commit `091899a`):
   `evaluation.run.create`), `GET /evaluations/runs`, `GET /evaluations/runs/{id}`,
   `GET /evaluations/runs/{id}/export?format=json|csv|markdown` (audited
   `evaluation.run.export`), RBAC (`evaluations:read`/`evaluations:write`), rows marked
-  `data_origin="evaluation"`.
+  `data_origin="evaluation"`. Evaluation Lab page added in Phase 6.
 - **Docs**: `docs/DATASET_CARD.md`, `docs/BENCHMARK.md`, `evaluation/README.md`.
 - **Tests**: `backend/tests/test_benchmark.py` — 13 tests covering dataset
   integrity/determinism/tamper rejection/no corpus overlap, registry isolation and
   metadata agreement, metric math, pinned test-split reference results and known
   failure explanations, and the Evaluation API (RBAC, lazy persistence, run
-  persistence, overview, detail, exports, audit, OpenAPI).
+  persistence, overview, detail, exports, audit, OpenAPI). Re-run after docs and
+  artifact edits on 2026-12-29: **13 passed in 23.26s**.
 
-### Phase 8 — Incident management and sanitized replay (backend/API done; dashboard page pending)
+### Phase 8 — Incident management and sanitized replay (backend + dashboard done)
 
 - **Service** (`backend/app/services/incidents.py`): incident CRUD, evidence capture,
   synthesized timeline and sanitized in-memory replay.
@@ -170,8 +280,9 @@ cycle started (imported as git commit `091899a`):
     active assignee, sets `risk_score` to the maximum linked event score, and captures a
     control snapshot per linked event: sanitized `event_snapshot`, enabled
     `policy_snapshot` (detached documents, not text-sanitized so policy regexes stay
-    replayable), `config_snapshot` (`risk_weights`, `thresholds`, `semantic_threshold`),
-    `captured_at` and `snapshot_meta` (`snapshot_policy_count`, `event_sha256`).
+    replayable), `config_snapshot` (`risk_weights`, `thresholds`,
+    `semantic_threshold`), `captured_at` and `snapshot_meta` (`snapshot_policy_count`,
+    `event_sha256`).
   - Evidence types `note|request_event|evidence|timeline|control` (`replay` is reserved
     for replay reports). `request_event` requires `ref_id` (404 if unknown) and captures
     a fresh snapshot; manual evidence requires a title and is sanitized; evidence `data`
@@ -208,7 +319,8 @@ cycle started (imported as git commit `091899a`):
   events, missed-injection replay with no gateway side effects (row counts before/after,
   repeated replay), semantic toggle (`SEM-001` only → require_approval), snapshot vs
   current policy combinations, viewer-policy block, removed-registry fail-closed and
-  missing-snapshot skip, summary and OpenAPI contract.
+  missing-snapshot skip, summary and OpenAPI contract. Dashboard Incidents page added
+  in Phase 6.
 
 ### Phase 8b — Reports, models, fail-closed sandbox and health components (done backend)
 
@@ -276,21 +388,97 @@ cycle started (imported as git commit `091899a`):
 - **Docs**: `docs/API.md` updated with Health `components`, Reports, Models, Sandbox,
   audit actions and `422`/`503` error rows.
 
-### Verification snapshot
+### Phase 9 — Testing, hardening, CI and demo workflow
 
-- `pytest backend/tests -q` → **82 passed** in 105.62s (includes graph 12, behavior 8,
-  benchmark 13, lab 1, incidents 10, reports/models/sandbox/health 12).
-- `ruff check backend/app backend/tests scripts evaluation/experiments/run_benchmark.py evaluation/datasets/build_mcpbench_security.py` → clean.
-- Sandbox live execution path remains unverified (no Docker in environment); tests
-  mock `probe_docker`/`probe_image`/`run_sandbox` only and never execute code.
-- No behavior artifacts left under `models/` after test teardown.
+- Commits `b428983` (backend coverage gate ≥ 80% + Semgrep job), `d7d6831`
+  (frontend unit/Playwright CI and landing `GITHUB_URL` build arg) and `98f6111`
+  (synthetic demo servers, `scripts/demo_workflow.py`, `docs/DEMO.md`).
+- Backend verification: **82 tests passed**, **85% coverage**; Ruff, Bandit
+  (`-ll`) clean; Semgrep (`p/python`, `p/typescript`, `p/secrets`) clean from the
+  isolated tool environment; `scripts/verify_gateway.py` 21/21;
+  `scripts/demo_workflow.py` 31/31 live.
+- Frontend verification: TypeScript clean; ESLint 0 errors / 20 warnings; Vitest
+  11 files / 92 tests; Next.js production build passed (standalone output);
+  Playwright 23 passed across 4 specs (`PLAYWRIGHT_CHANNEL=msedge`).
+- Alembic migrations, seed idempotency and maintenance checks verified on SQLite.
+- Historical Security Lab full run (2026-12-14, run
+  `e7c74522ec8542ba90310469eba04253`): 27/28 passed, TP/FP/FN/TN =
+  21/1/0/6; the single false positive is the deliberately tricky benign security
+  memo quoting an injection phrase defensively (`DET-001`). Preserved, not
+  relabeled or tuned away.
+- CI workflow written (`.github/workflows/ci.yml`) for backend lint/tests/coverage,
+  Bandit, Semgrep, frontend lint/typecheck/unit/build/E2E; not executed on GitHub
+  because no remote is configured.
 
-### Next
+### Phase 10 — Documentation, research and governance close-out
 
-- Frontend landing + new dashboard pages (graph, behavior, evaluation lab, incidents,
-  reports, models, approvals, settings risk fields), navigation, states,
-  Vitest/Playwright tests; move dashboard overview to `/overview` and make `/` public.
-- Docs (research report, model cards, ADRs, threat model, ER diagram, incident response,
-  disclosure, portfolio deliverables).
-- Mock MCP servers + demo workflow; security scans (Bandit/Semgrep) and coverage
-  report; CI workflow verification; commit hygiene.
+- Existing docs refreshed (commit `4fd4847`): `README.md`, `docs/README.md`,
+  `docs/SETUP.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/THREAT_MODEL.md`,
+  `docs/SECURITY.md`, `docs/LIMITATIONS.md`, `docs/VERIFICATION.md`,
+  `docs/RESEARCH.md`, `docs/BENCHMARK.md`, `docs/DATASET_CARD.md`,
+  `docs/DEPLOYMENT.md`. Corrected canonical `/api/v1/health`,
+  `/api/v1/audit-logs` and `/api/v1/auth/ws-ticket` references (legacy `/api`
+  alias noted as hidden), added `MODEL_DIR`/`GRAPH_BACKEND`/`NEO4J_*`/`SANDBOX_*`
+  environment variables, regenerated latencies and explicit non-claims.
+- New docs (commit `f6b9265`):
+  - 12 Architecture Decision Records + index (`docs/adr/0001`–`0012`).
+  - `docs/ER_DIAGRAM.md` (Mermaid ER diagram, 26 tables).
+  - `docs/MODEL_CARD.md` (semantic classifier and behavioral model cards).
+  - `docs/INCIDENT_RESPONSE.md` (NIST SP 800-61r3-aligned playbook).
+  - `docs/DISCLOSURE.md` (private coordinated disclosure policy; no invented
+    email, bounty or SLA).
+  - `docs/RESEARCH_REPORT.md` (exactly 18 numbered sections; 13 verified
+    references with URLs/DOIs; measured results, error analysis, limitations,
+    ethics and unverified infrastructure).
+  - `docs/PORTFOLIO.md` (resume bullets, project descriptions, GitHub metadata,
+    LinkedIn post, 2-minute interview explanation, 20 interview Q&A, 2-minute
+    demo video script, 12-slide presentation outline).
+- Benchmark harness corpus note corrected and official artifacts regenerated
+  (commit `bf711ed`; see Phase 7).
+
+## Verification snapshot (2026-12-29)
+
+| Check | Result |
+| --- | --- |
+| Backend pytest (`backend/tests`) | **82 passed** (~105–150 s); includes graph 12, behavior 8, benchmark 13, lab 1, incidents 10, reports/models/sandbox/health 12 |
+| Backend coverage (`--cov=app`) | **85%**; CI/local gate ≥ 80% |
+| Benchmark tests after final doc/artifact edits | **13 passed** in 23.26 s on 2026-12-29 |
+| Ruff | Clean (`app tests ../scripts ../mcp_servers`) |
+| Bandit | Clean (`-q -r app -x app/tests -ll`) |
+| Semgrep | Clean (`p/python`, `p/typescript`, `p/secrets`) in isolated env; not a backend dependency |
+| Real MCP gateway suite (`scripts/verify_gateway.py`) | **21/21 checks passed** |
+| Demo workflow (`scripts/demo_workflow.py`) | **31 passed, 0 failed** (live, 2026-12-29) |
+| Security Lab 28-case regression evidence | **27/28 passed** historical run preserved; one expected `DET-001` false positive |
+| MCPBench-Security artifacts | Test, validation and train JSON/Markdown/summary CSV/cases CSV committed; logical counts pinned in tests; regenerated 2026-12-29 |
+| Frontend TypeScript (`tsc --noEmit`) | Passed |
+| Frontend ESLint | **0 errors, 20 warnings** |
+| Frontend Vitest | **11 files / 92 tests passed** |
+| Next.js production build | **Passed** (standalone output) |
+| Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; Edge locally) |
+| Alembic / seed idempotency / maintenance | Verified on SQLite |
+| Markdown links (34 files) / `git diff --check` | 0 missing targets / clean |
+| `docs/RESEARCH_REPORT.md` structure | Exactly 18 numbered `##` sections |
+| Docker Compose / images / live sandbox | **Not verified** — Docker absent |
+| Live PostgreSQL/Supabase | **Not verified** — SQLite/unit coverage only |
+| Live Neo4j sync | **Not verified** — fake-driver tests only |
+| GitHub Actions CI | Written; **not executed on GitHub** (no remote) |
+
+## Remaining external verification gates
+
+These are documented blockers, not hidden work items; none were claimed as
+verified in this environment:
+
+1. Build and start the Compose stack with production secrets; verify container
+   health checks, frontend/backend connectivity, WebSocket through the proxy and
+   the deployment acceptance checklist in `docs/DEPLOYMENT.md`.
+2. Run Alembic upgrade/seed/maintenance against a disposable **PostgreSQL** (or
+   Supabase) instance and verify the schema/migration path on the target engine.
+3. Verify live **Neo4j** sync with an available server and confirm parameterized
+   Cypher compatibility; keep NetworkX authoritative if sync fails.
+4. Execute the **Docker sandbox** path against a local image once Docker is
+   available, confirming fail-closed behavior, limits and audit redaction live.
+5. Run the GitHub Actions workflow on a configured remote (including Semgrep and
+   Playwright with Chromium) and confirm branch/PR checks pass.
+6. Before a public/research release: configure a private security-reporting
+   channel (per `docs/DISCLOSURE.md`), run an independent penetration test and
+   load/soak test, and add an independently authored holdout for evaluation.

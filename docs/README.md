@@ -19,7 +19,7 @@ MCPGuard is a security gateway and research platform for the Model Context Proto
 | --- | --- |
 | [THREAT_MODEL.md](THREAT_MODEL.md) | Assets, adversaries, threats `T1`–`T21`, mitigations and residual risk. |
 | [SECURITY.md](SECURITY.md) | Security invariants, credential handling, development/QA gates and reporting. |
-| [DISCLOSURE.md](DISCLOSURE.md) | Coordinated vulnerability disclosure policy, scope and timelines. |
+| [DISCLOSURE.md](DISCLOSURE.md) | Coordinated vulnerability disclosure policy, scope, safe research and handling. |
 | [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md) | NIST SP 800-61r3-aligned incident response playbook using MCPGuard features. |
 | [LIMITATIONS.md](LIMITATIONS.md) | Known scope limits and what the project deliberately does not claim. |
 
