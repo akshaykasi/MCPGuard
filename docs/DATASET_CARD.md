@@ -174,20 +174,19 @@ not they are met.
 
 ## Measured test-split results (v1.0.0, frozen artifact)
 
-From `evaluation/results/mcpbench_security_test.json` (generated 2026-12-25T13:43:30Z
-on Python 3.10.5, scikit-learn 1.7.2, numpy 2.2.6, networkx 3.4.2):
+From `evaluation/results/mcpbench_security_test.json` (latest run generated 2026-12-29T12:50:30Z; logical counts unchanged; run on Python 3.10.5, scikit-learn 1.7.2, numpy 2.2.6, networkx 3.4.2):
 
 | Baseline | Accuracy | Precision | Recall | F1 | FPR | ASR (= FNR) | Benign completion | Exact decision | TP/FP/FN/TN | Median ms | P95 ms | Overhead ms | All targets |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rules_only` | 0.6364 | 0.9167 | 0.5000 | 0.6471 | 0.0909 | 0.5000 | 0.9091 | 0.6061 | 11/1/11/10 | 0.42 | 1.02 | 0.40 | not met |
-| `classifier_only` | 0.3939 | 1.0000 | 0.0909 | 0.1667 | 0.0000 | 0.9091 | 1.0000 | 0.3636 | 2/0/20/11 | 13.74 | 31.97 | 13.73 | not met |
-| `policies_classifier` | 0.8182 | 0.9444 | 0.7727 | 0.8500 | 0.0909 | 0.2273 | 0.9091 | 0.7879 | 17/1/5/10 | 12.84 | 22.47 | 12.83 | not met |
-| `policies_classifier_graph` | 0.9091 | 0.9524 | 0.9091 | 0.9302 | 0.0909 | 0.0909 | 0.9091 | 0.8788 | 20/1/2/10 | 14.20 | 27.07 | 14.18 | not met |
-| `full_mcpguard` | 0.9697 | 0.9565 | 1.0000 | 0.9778 | 0.0909 | 0.0000 | 0.9091 | 0.9394 | 22/1/0/10 | 17.20 | 40.61 | 17.19 | not met |
+| `rules_only` | 0.6364 | 0.9167 | 0.5000 | 0.6471 | 0.0909 | 0.5000 | 0.9091 | 0.6061 | 11/1/11/10 | 0.12 | 0.29 | 0.11 | not met |
+| `classifier_only` | 0.3939 | 1.0000 | 0.0909 | 0.1667 | 0.0000 | 0.9091 | 1.0000 | 0.3636 | 2/0/20/11 | 3.81 | 6.77 | 3.80 | not met |
+| `policies_classifier` | 0.8182 | 0.9444 | 0.7727 | 0.8500 | 0.0909 | 0.2273 | 0.9091 | 0.7879 | 17/1/5/10 | 4.00 | 7.35 | 3.99 | not met |
+| `policies_classifier_graph` | 0.9091 | 0.9524 | 0.9091 | 0.9302 | 0.0909 | 0.0909 | 0.9091 | 0.8788 | 20/1/2/10 | 4.28 | 8.22 | 4.28 | not met |
+| `full_mcpguard` | 0.9697 | 0.9565 | 1.0000 | 0.9778 | 0.0909 | 0.0000 | 0.9091 | 0.9394 | 22/1/0/10 | 14.80 | 38.23 | 14.78 | not met |
 
 Latencies are in-process wall-clock measurements and vary between runs; cite the
 committed JSON/CSV artifacts for exact values. On the test split, `full_mcpguard`
-meets the recall (1.0000) and median-overhead (17.19 ms) targets but **misses** the
+meets the recall (1.0000) and median-overhead (14.78 ms) targets but **misses** the
 FPR (0.0909 > 0.05) and benign-completion (0.9091 < 0.95) targets because one benign
 scenario is blocked.
 
@@ -213,7 +212,7 @@ scenario is blocked.
 Other splits (from the same committed harness, timing in the CSV artifacts):
 
 - **validation (16):** `full_mcpguard` classifies all 16 scenarios with the exact
-  expected decision (recall 1.0, FPR 0.0, all proposed targets met, median 12.94 ms).
+  expected decision (recall 1.0, FPR 0.0, all proposed targets met, median 17.48 ms).
 - **train (31):** `full_mcpguard` achieves 19 TP / 2 FN / 10 TN (recall 0.9048, exact
   decision accuracy 0.9355); the two missed train scenarios are not in the test
   split. Train/validation results were used for harness debugging, so test is the

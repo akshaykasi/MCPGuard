@@ -43,8 +43,9 @@ A two-hostname layout is the least surprising:
 - `https://mcpguard.example.com` — dashboard/frontend.
 - `https://api.mcpguard.example.com` — REST API, MCP gateway and WebSocket.
 
-A single hostname with path-based routing is possible, but Next owns `/api/*`, so
-path separation must be planned carefully. The examples below use two hostnames.
+A single hostname with path-based routing is possible, but Next owns `/api/auth/*`
+and `/api/proxy/*`, while FastAPI also keeps a hidden legacy `/api` alias, so path
+separation must be planned carefully. The examples below use two hostnames.
 
 ## 2. Configuration and secrets
 
@@ -161,7 +162,7 @@ results.
 Health checks:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
 docker compose ps
 ```
 
@@ -399,11 +400,11 @@ by itself; the copy step mirrors the Dockerfile.
 
 | Signal | How to check |
 | --- | --- |
-| Backend liveness + DB | `GET /api/health`; returns `503` with `database.ok: false` when the DB check fails. |
+| Backend liveness + DB | `GET /api/v1/health`; returns `503` with `database.ok: false` when the DB check fails. |
 | Container health | `docker compose ps`; backend uses a Python HTTP health check, frontend requests `/login`. |
 | Gateway auth boundary | An unauthenticated `POST /mcp/gateway` should return `401`, not a tool response. |
 | Frontend | Dashboard loads over HTTPS and `/api/proxy/health` returns the backend health body. |
-| Audit trail | **Audit Logs** and `GET /api/audit-logs`; exports are audited. |
+| Audit trail | **Audit Logs** and `GET /api/v1/audit-logs`; exports are audited. |
 | Alerts | **Threat Intelligence** / alerts summary; auth-failure bursts create alerts. |
 
 Logs go to stdout/stderr and are collected by Docker or the process supervisor.
@@ -480,7 +481,7 @@ docker compose cp backend:/tmp/corpus.json .\exports\corpus.json
 3. Build new images; keep the previous image tags available.
 4. Apply migrations once (the entrypoint does this on start). If a migration
    fails, the container should not serve traffic; inspect logs before retrying.
-5. Start the new containers and check `/api/health`, login, WebSocket and one MCP
+5. Start the new containers and check `/api/v1/health`, login, WebSocket and one MCP
    call.
 6. Keep the old images until verification completes.
 
@@ -553,7 +554,7 @@ See [SECURITY.md](SECURITY.md) for the credential model and reporting process, a
 
 - [ ] `docker compose config` succeeds with production secrets.
 - [ ] Images build and containers become healthy.
-- [ ] `/api/health` reports database `ok` and gateway counts.
+- [ ] `/api/v1/health` reports database `ok` and gateway counts.
 - [ ] HTTPS login works; the cookie is HttpOnly/Secure/SameSite=Lax.
 - [ ] WebSocket connects through the proxy and receives a `connected` frame.
 - [ ] The research lab server can be registered, discovered, baseline-approved,

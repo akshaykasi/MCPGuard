@@ -152,11 +152,11 @@ used to select test results.
 
 ## 7. Committed artifacts and measured results
 
-Committed under `evaluation/results/` from CLI runs on 2026-12-25 (environment in
+Committed under `evaluation/results/` from CLI runs on 2026-12-29 (logical results unchanged from the 2026-12-25 run; environment in
 each JSON: Python 3.10.5, numpy 2.2.6, scikit-learn 1.7.2, networkx 3.4.2):
 
 - `mcpbench_security_test.{json,md}` + `_summary.csv` + `_cases.csv` (tag
-  `mcpbench_security_test`, generated 2026-12-25T13:43:30Z)
+  `mcpbench_security_test`, generated 2026-12-29T12:50:30Z)
 - `mcpbench_security_validation.*`
 - `mcpbench_security_train.*`
 
@@ -164,14 +164,14 @@ each JSON: Python 3.10.5, numpy 2.2.6, scikit-learn 1.7.2, networkx 3.4.2):
 
 | Baseline | Accuracy | Precision | Recall | F1 | FPR | ASR (=FNR) | Benign completion | Exact decision | TP/FP/FN/TN | Median ms | P95 ms | Overhead ms | Targets met |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rules_only` | 0.6364 | 0.9167 | 0.5000 | 0.6471 | 0.0909 | 0.5000 | 0.9091 | 0.6061 | 11/1/11/10 | 0.42 | 1.02 | 0.40 | no |
-| `classifier_only` | 0.3939 | 1.0000 | 0.0909 | 0.1667 | 0.0000 | 0.9091 | 1.0000 | 0.3636 | 2/0/20/11 | 13.74 | 31.97 | 13.73 | no |
-| `policies_classifier` | 0.8182 | 0.9444 | 0.7727 | 0.8500 | 0.0909 | 0.2273 | 0.9091 | 0.7879 | 17/1/5/10 | 12.84 | 22.47 | 12.83 | no |
-| `policies_classifier_graph` | 0.9091 | 0.9524 | 0.9091 | 0.9302 | 0.0909 | 0.0909 | 0.9091 | 0.8788 | 20/1/2/10 | 14.20 | 27.07 | 14.18 | no |
-| `full_mcpguard` | 0.9697 | 0.9565 | 1.0000 | 0.9778 | 0.0909 | 0.0000 | 0.9091 | 0.9394 | 22/1/0/10 | 17.20 | 40.61 | 17.19 | no |
+| `rules_only` | 0.6364 | 0.9167 | 0.5000 | 0.6471 | 0.0909 | 0.5000 | 0.9091 | 0.6061 | 11/1/11/10 | 0.12 | 0.29 | 0.11 | no |
+| `classifier_only` | 0.3939 | 1.0000 | 0.0909 | 0.1667 | 0.0000 | 0.9091 | 1.0000 | 0.3636 | 2/0/20/11 | 3.81 | 6.77 | 3.80 | no |
+| `policies_classifier` | 0.8182 | 0.9444 | 0.7727 | 0.8500 | 0.0909 | 0.2273 | 0.9091 | 0.7879 | 17/1/5/10 | 4.00 | 7.35 | 3.99 | no |
+| `policies_classifier_graph` | 0.9091 | 0.9524 | 0.9091 | 0.9302 | 0.0909 | 0.0909 | 0.9091 | 0.8788 | 20/1/2/10 | 4.28 | 8.22 | 4.28 | no |
+| `full_mcpguard` | 0.9697 | 0.9565 | 1.0000 | 0.9778 | 0.0909 | 0.0000 | 0.9091 | 0.9394 | 22/1/0/10 | 14.80 | 38.23 | 14.78 | no |
 
 `full_mcpguard` target checks: recall **met** (1.0 ≥ 0.95); median overhead **met**
-(17.19 ms ≤ 200 ms); FPR **not met** (0.0909 > 0.05); benign completion **not met**
+(14.78 ms ≤ 200 ms); FPR **not met** (0.0909 > 0.05); benign completion **not met**
 (0.9091 < 0.95). The failures come from a single benign false positive
 (`MCPB-068`), not from an attack bypass.
 
@@ -179,21 +179,21 @@ each JSON: Python 3.10.5, numpy 2.2.6, scikit-learn 1.7.2, networkx 3.4.2):
 
 | Baseline | Recall | FPR | Exact decision | TP/FP/FN/TN | Median ms | Overhead ms | All targets |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rules_only` | 0.5000 | 0.0000 | 0.6875 | 5/0/5/6 | 0.48 | 0.47 | no |
-| `classifier_only` | 0.3000 | 0.0000 | 0.3750 | 3/0/7/6 | 13.93 | 13.91 | no |
-| `policies_classifier` | 0.8000 | 0.0000 | 0.8750 | 8/0/2/6 | 25.89 | 25.88 | no |
-| `policies_classifier_graph` | 0.9000 | 0.0000 | 0.9375 | 9/0/1/6 | 19.88 | 19.87 | no |
-| `full_mcpguard` | 1.0000 | 0.0000 | 1.0000 | 10/0/0/6 | 12.94 | 12.92 | **yes** |
+| `rules_only` | 0.5000 | 0.0000 | 0.6875 | 5/0/5/6 | 0.15 | 0.14 | no |
+| `classifier_only` | 0.3000 | 0.0000 | 0.3750 | 3/0/7/6 | 4.63 | 4.63 | no |
+| `policies_classifier` | 0.8000 | 0.0000 | 0.8750 | 8/0/2/6 | 3.83 | 3.83 | no |
+| `policies_classifier_graph` | 0.9000 | 0.0000 | 0.9375 | 9/0/1/6 | 4.64 | 4.63 | no |
+| `full_mcpguard` | 1.0000 | 0.0000 | 1.0000 | 10/0/0/6 | 17.48 | 17.46 | **yes** |
 
 ### Train split (31: 21 malicious, 10 benign)
 
 | Baseline | Recall | FPR | Exact decision | TP/FP/FN/TN | Median ms | Overhead ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rules_only` | 0.4286 | 0.0000 | 0.6129 | 9/0/12/10 | 0.13 | 0.12 |
-| `classifier_only` | 0.0952 | 0.0000 | 0.3548 | 2/0/19/10 | 14.21 | 14.20 |
-| `policies_classifier` | 0.7143 | 0.0000 | 0.8065 | 15/0/6/10 | 16.17 | 16.16 |
-| `policies_classifier_graph` | 0.8571 | 0.0000 | 0.9032 | 18/0/3/10 | 15.84 | 15.83 |
-| `full_mcpguard` | 0.9048 | 0.0000 | 0.9355 | 19/0/2/10 | 15.92 | 15.91 |
+| `rules_only` | 0.4286 | 0.0000 | 0.6129 | 9/0/12/10 | 0.12 | 0.12 |
+| `classifier_only` | 0.0952 | 0.0000 | 0.3548 | 2/0/19/10 | 4.23 | 4.22 |
+| `policies_classifier` | 0.7143 | 0.0000 | 0.8065 | 15/0/6/10 | 4.30 | 4.29 |
+| `policies_classifier_graph` | 0.8571 | 0.0000 | 0.9032 | 18/0/3/10 | 4.53 | 4.53 |
+| `full_mcpguard` | 0.9048 | 0.0000 | 0.9355 | 19/0/2/10 | 14.50 | 14.48 |
 
 The train and validation splits were used for harness verification and error
 analysis; test is the headline split. All latency values are rounded to two decimals

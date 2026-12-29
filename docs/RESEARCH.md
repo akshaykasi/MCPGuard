@@ -1,10 +1,19 @@
-# Research methodology and results
+# Research methodology and results — Security Lab
 
 MCPGuard includes a reproducible Security Lab for measuring its deterministic
 detection and policy controls against a labelled corpus of synthetic MCP tool
 traffic. This document describes the corpus, the execution path, the metric
-definitions and the results observed for this release. It is a methodology and
-evidence record, not a claim of production detection accuracy.
+definitions and the results observed for the 28-case baseline lab (2026-12-14). It is a methodology and evidence record, not a claim of production detection accuracy.
+
+> **Scope note (updated 2026-12-29):** This page preserves the dated Security Lab
+> evidence as captured. The extended research program — the local semantic
+> classifier, graph/behavior engines, MCPBench-Security with five cumulative
+> baselines, and the full research write-up — is documented in
+> [RESEARCH_REPORT.md](RESEARCH_REPORT.md), [BENCHMARK.md](BENCHMARK.md),
+> [DATASET_CARD.md](DATASET_CARD.md) and [MODEL_CARD.md](MODEL_CARD.md). The
+> 28-case regression suite is still evaluated by the Security Lab and keeps the
+> same outcome counts (27 passed, 1 expected false positive) after semantic,
+> graph and behavioral integration; it has not been replaced or relabeled.
 
 ## Research questions
 
@@ -131,9 +140,9 @@ rule-level evidence; they can differ. For example, the benign PII response case
 is allowed (TN) but passes because `SEN-005` evidence and redaction were
 recorded.
 
-## Results: latest full-corpus run
+## Results: latest full-corpus run at capture (2026-12-14)
 
-Latest complete run in the development database:
+Latest complete 28-case run in the development database at capture:
 `e7c74522ec8542ba90310469eba04253`, executed 2026-12-14T05:15:08Z.
 
 | Metric | Value |
@@ -257,9 +266,9 @@ cd E:\MCPGuard
 
 ```powershell
 $body = @{ email = $env:ADMIN_EMAIL; password = $env:ADMIN_PASSWORD } | ConvertTo-Json
-$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/auth/login -ContentType application/json -Body $body
+$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/login -ContentType application/json -Body $body
 $headers = @{ Authorization = "Bearer $($login.access_token)" }
-Invoke-RestMethod -Uri http://127.0.0.1:8000/api/research/overview -Headers $headers
+Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/research/overview -Headers $headers
 ```
 
 The dataset export is labelled `security_lab` and includes each case's label,
@@ -288,8 +297,11 @@ safe to publish as synthetic research data; it contains no live traffic.
   filtered runs. Use a single full-corpus run for a controlled comparison.
 - **Timing.** Benchmarks are machine-specific and single-process. They do not
   include database, transport, TLS or upstream time.
-- **No baselines.** No comparison against an alternative detector, commercial
-  product, human analyst or semantic model is included.
+- **No baselines in this 28-case lab record.** At capture the lab had no
+  comparison baselines. MCPBench-Security now provides five cumulative baselines
+  (rules only through full MCPGuard) in a separate benchmark; see
+  [BENCHMARK.md](BENCHMARK.md). This historical 28-case record was not re-run with
+  those baselines and should not be cited as an ablation.
 - **Risk scores.** Weights are expert heuristics. Thresholds were not fitted on a
   calibration set, and scores are not probabilities.
 
@@ -304,16 +316,54 @@ safe to publish as synthetic research data; it contains no live traffic.
 - Exports are authenticated and audited. Operators are responsible for reviewing
   any derived publication for context and limitations.
 
+## Addendum: hybrid detection and MCPBench-Security (2026-12-25 / 2026-12-29)
+
+The following extensions were added after the 28-case run above and are recorded
+separately from it:
+
+- **Semantic classifier (`semantic-v1.1.0`)** — local TF-IDF + logistic regression
+  model trained on a synthetic 169-item corpus (train/validation/test 113/27/29,
+  seed 42, threshold 0.55 selected on validation). In-distribution test metrics:
+  accuracy 0.9655, precision 0.9412, recall 1.0000, F1 0.9697, FPR 0.0769.
+  `SEM-001` never blocks: monitor below 0.85 probability, `require_approval` at
+  ≥ 0.85; missing artifact degrades to rules. Details in
+  [MODEL_CARD.md](MODEL_CARD.md).
+- **Graph threat intelligence** — deterministic causal rules over per-client
+  history (`GRP-001` critical cross-server sensitive read → outbound/destructive
+  call; `GRP-002` high novel rapid cross-server mutating chain; `GRP-003` low
+  first-time tool after ≥ 5 calls; `GRP-004` high first-time high-sensitivity
+  resource class after ≥ 3 calls). NetworkX is the local source of truth; Neo4j
+  sync is explicit and not live-verified.
+- **Behavioral analytics** — causal 12-feature hybrid Isolation Forest + robust
+  deviation model (`hybrid_iforest_deviation_v1`, `iforest-v1.1.0`), per-client
+  profiles trained on live allowed completed events (minimum 20, 30-day window,
+  auto-trained on the 20th eligible event), artifact integrity checks and safe
+  `cold_start`; `BEH-001` never blocks autonomously.
+- **MCPBench-Security v1.0.0** — 80 authored scenarios (53 malicious / 27 benign,
+  11 categories, train/validation/test 31/16/33, seed 42), five cumulative
+  baselines and committed artifacts. On the test split `full_mcpguard` measured
+  accuracy 0.9697, recall 1.0000, F1 0.9778, FPR 0.0909, ASR 0.0000, benign
+  completion 0.9091, exact-decision accuracy 0.9394 (22/1/0/10), median 14.80 ms,
+  P95 38.23 ms, overhead 14.78 ms. Recall and overhead targets were met; FPR and
+  benign-completion targets were **missed** because one benign hard-negative
+  (`MCPB-068`) is blocked by `DET-001`. Validation split: 16/16 exact with all
+  targets met. Train split: 19 TP / 0 FP / 2 FN / 10 TN. Full methodology and
+  error analysis are in [BENCHMARK.md](BENCHMARK.md); the complete report is in
+  [RESEARCH_REPORT.md](RESEARCH_REPORT.md).
+
 ## Future work
 
 - Build an independently authored, multilingual held-out corpus with benign hard
-  negatives and adversarial paraphrases.
-- Add per-rule ablation and confidence calibration; compare lexical, semantic and
-  hybrid detectors.
+  negatives and adversarial paraphrases; the current benchmark and classifier
+  corpora share authorship with the detectors.
+- Extend per-rule/component ablation beyond the five cumulative baselines and add
+  probability calibration; compare with external detectors and human analysts.
 - Measure full gateway latency and throughput under concurrent MCP sessions,
   including upstream process startup and response inspection.
 - Evaluate analyst triage time and false-positive handling, not only decisions.
 - Add statistical power analysis and pre-registered thresholds before making
   comparative claims.
-- Test whether policy/authorization controls alone account for the observed
-  malicious-case blocks, separating their contribution from lexical findings.
+- Test the online behavioral training lifecycle under concurrent traffic; the
+  benchmark fits behavioral baselines per scenario in untimed preparation.
+- Validate PostgreSQL, Neo4j sync, Docker Compose and live sandbox execution in
+  staging (unavailable in this environment).

@@ -64,6 +64,17 @@ client key.
 | `UPSTREAM_TIMEOUT_SECONDS` | `20` | MCP discovery/call timeout. |
 | `MAX_TOOL_ARGUMENTS_BYTES` | `64000` | Argument inspection and processing bound. |
 | `MAX_INSPECTED_RESPONSE_BYTES` | `256000` | Maximum response content inspected. |
+| `MODEL_DIR` | `./models` | Model artifact directory, resolved relative to the repository root. Holds the semantic classifier and runtime `behavior/` artifacts; restrict write access. |
+| `GRAPH_BACKEND` | `networkx` | Local graph source of truth. Neo4j sync is optional and explicit. |
+| `NEO4J_URI` | empty | Optional Neo4j URI; sync is only attempted when set. |
+| `NEO4J_USER` / `NEO4J_PASSWORD` | `neo4j` / empty | Neo4j credentials when sync is configured. |
+| `NEO4J_DATABASE` | `neo4j` | Neo4j database name. |
+| `SANDBOX_ENABLED` | `false` | Optional Docker snippet sandbox. Disabled and fail-closed by default. |
+| `SANDBOX_IMAGE` | `mcpguard-sandbox:local` | Locally present image used when the sandbox is enabled; images are never pulled automatically. |
+| `SANDBOX_TIMEOUT_SECONDS` | `30` | Maximum sandbox execution time; requested timeouts are clamped to this value. |
+| `SANDBOX_MEMORY_LIMIT` | `256m` | Container memory limit. |
+| `SANDBOX_CPU_LIMIT` | `0.5` | Container CPU limit. |
+| `SANDBOX_PIDS_LIMIT` | `64` | Container PID limit. |
 | `CORS_ORIGINS` | localhost:3000, 127.0.0.1:3000 | Allowed dashboard/browser origins. |
 | `RATE_LIMIT_PER_MINUTE` | `30` | Default policy ceiling exposed to the policy editor. |
 | `BLOCKED_BURST_THRESHOLD` | `5` | Blocked events in 60s before a burst finding. |
@@ -98,7 +109,7 @@ does **not** create request events, threats or research results.
 Health check:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
 ```
 
 Expected: `status: ok`, database `ok: true`, gateway transport

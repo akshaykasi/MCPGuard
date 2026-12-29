@@ -3,9 +3,11 @@
 Base URL for local development: `http://127.0.0.1:8000`.
 
 - Interactive OpenAPI: `/docs` (Swagger UI), `/redoc`, `/openapi.json`.
-- Dashboard API prefix: `/api`.
+- **Canonical dashboard API prefix: `/api/v1`** (all endpoint tables below use this prefix).
+- Legacy compatibility alias: `/api` mounts the same router but is hidden from OpenAPI (`include_in_schema=False`); prefer `/api/v1` for all new clients and scripts.
 - MCP gateway: `/mcp/gateway` (Streamable HTTP).
 - WebSocket: `/ws/security-events`.
+- Next.js-only browser routes (not part of the FastAPI schema): `/api/auth/login` and `/api/auth/logout` on the frontend origin, plus `/api/proxy/*` for authenticated browser-to-backend proxying.
 
 The OpenAPI schema declares two security schemes: `bearerAuth` (dashboard JWT or MCP
 API key) and `sessionCookie` (`mcpguard_access_token`). Individual dashboard routes
@@ -16,7 +18,7 @@ still enforce their documented RBAC permission.
 ### Dashboard login
 
 ```http
-POST /api/auth/login
+POST /api/v1/auth/login
 Content-Type: application/json
 
 {"email": "admin@mcpguard.dev", "password": "..."}
@@ -55,13 +57,13 @@ or the session cookie. Other auth endpoints:
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/api/auth/logout` | Clear the cookie. |
-| GET | `/api/auth/me` | Current user and effective permissions. |
-| POST | `/api/auth/ws-ticket` | Single-use, short-lived WebSocket ticket. |
+| POST | `/api/v1/auth/logout` | Clear the cookie. |
+| GET | `/api/v1/auth/me` | Current user and effective permissions. |
+| POST | `/api/v1/auth/ws-ticket` | Single-use, short-lived WebSocket ticket. |
 
 ### MCP client authentication
 
-Create a client under **Settings → MCP clients** or `POST /api/clients`. The response
+Create a client under **Settings → MCP clients** or `POST /api/v1/clients`. The response
 contains the only plaintext copy of the key:
 
 ```json
@@ -119,7 +121,7 @@ Permission failures return `403`; missing or invalid credentials return `401`.
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/health` | public | Liveness, database check, gateway counts, stored event count, live subscriber count and component health. |
+| GET | `/api/v1/health` | public | Liveness, database check, gateway counts, stored event count, live subscriber count and component health. |
 
 `components` is additive, best-effort status; an unavailable optional component is
 reported inside `components` and does not turn liveness into an error:
@@ -134,16 +136,16 @@ reported inside `components` and does not turn liveness into an error:
 
 | Method | Path | Permission | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/dashboard/overview` | `dashboard:read` | Live aggregates: decisions, risk trend, recent events, posture. Supports a server-side `hours` window. |
+| GET | `/api/v1/dashboard/overview` | `dashboard:read` | Live aggregates: decisions, risk trend, recent events, posture. Supports a server-side `hours` window. |
 
 ### Request events
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/events` | `events:read` |
-| GET | `/api/events/categories` | `events:read` |
-| GET | `/api/events/export` | `events:read` |
-| GET | `/api/events/{event_id}` | `events:read` |
+| GET | `/api/v1/events` | `events:read` |
+| GET | `/api/v1/events/categories` | `events:read` |
+| GET | `/api/v1/events/export` | `events:read` |
+| GET | `/api/v1/events/{event_id}` | `events:read` |
 
 List/export filters: `decision` (`allow|block|require_approval`), `risk_level`
 (`low|medium|high|critical`), `category`, `server_id`, `tool`, `client`,
@@ -159,10 +161,10 @@ methodology).
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/threats` | `threats:read` |
-| GET | `/api/threats/summary` | `threats:read` |
-| GET | `/api/threats/{threat_id}` | `threats:read` |
-| PATCH | `/api/threats/{threat_id}` | `threats:write` |
+| GET | `/api/v1/threats` | `threats:read` |
+| GET | `/api/v1/threats/summary` | `threats:read` |
+| GET | `/api/v1/threats/{threat_id}` | `threats:read` |
+| PATCH | `/api/v1/threats/{threat_id}` | `threats:write` |
 
 Triage body:
 
@@ -177,31 +179,31 @@ investigating. They survive retention deletion of their sample request event.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/graph` | `graph:read` |
-| GET | `/api/graph/neo4j/status` | `graph:read` |
-| GET | `/api/graph/nodes/{node_id}` | `graph:read` |
-| POST | `/api/graph/analyze` | `graph:read` |
-| POST | `/api/graph/sync` | `policies:write` |
+| GET | `/api/v1/graph` | `graph:read` |
+| GET | `/api/v1/graph/neo4j/status` | `graph:read` |
+| GET | `/api/v1/graph/nodes/{node_id}` | `graph:read` |
+| POST | `/api/v1/graph/analyze` | `graph:read` |
+| POST | `/api/v1/graph/sync` | `policies:write` |
 
-`GET /api/graph` projects recorded request events into a NetworkX-backed node/edge
+`GET /api/v1/graph` projects recorded request events into a NetworkX-backed node/edge
 document (clients, servers, tools, resource classes and sequence edges) with causal
 findings `GRP-001`..`GRP-004`. Filters: `limit` (10–1500) and `data_origin`
 (`live|security_lab|evaluation|benchmark`). Findings include node and edge paths.
-`POST /api/graph/analyze` is a dry run that appends a synthetic call to the sequence
-without persisting an event. `POST /api/graph/sync` pushes the projection to Neo4j
+`POST /api/v1/graph/analyze` is a dry run that appends a synthetic call to the sequence
+without persisting an event. `POST /api/v1/graph/sync` pushes the projection to Neo4j
 only when configured and returns `503` otherwise (audited `graph.sync`).
 
 ### Behavioral analytics
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/behavior/overview` | `behavior:read` |
-| GET | `/api/behavior/subjects` | `behavior:read` |
-| GET | `/api/behavior/profiles` | `behavior:read` |
-| GET | `/api/behavior/profiles/{subject_id}` | `behavior:read` |
-| GET | `/api/behavior/assessments` | `behavior:read` |
-| POST | `/api/behavior/train` | `behavior:write` |
-| POST | `/api/behavior/score` | `behavior:read` |
+| GET | `/api/v1/behavior/overview` | `behavior:read` |
+| GET | `/api/v1/behavior/subjects` | `behavior:read` |
+| GET | `/api/v1/behavior/profiles` | `behavior:read` |
+| GET | `/api/v1/behavior/profiles/{subject_id}` | `behavior:read` |
+| GET | `/api/v1/behavior/assessments` | `behavior:read` |
+| POST | `/api/v1/behavior/train` | `behavior:write` |
+| POST | `/api/v1/behavior/score` | `behavior:read` |
 
 Profiles are per-client Isolation Forest baselines (`iforest-v1.1.0-...`, scoring
 schema `hybrid_iforest_deviation_v1`) trained only from live, allowed, completed
@@ -215,14 +217,14 @@ require_approval at ≥ 0.85). A missing or tampered model artifact degrades to 
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/servers/available-entrypoints` | `servers:write` |
-| GET | `/api/servers` | `servers:read` |
-| POST | `/api/servers` | `servers:write` |
-| GET | `/api/servers/{server_id}` | `servers:read` |
-| PATCH | `/api/servers/{server_id}` | `servers:write` |
-| POST | `/api/servers/{server_id}/test` | `servers:write` |
-| POST | `/api/servers/{server_id}/baseline/approve` | `servers:write` |
-| DELETE | `/api/servers/{server_id}` | `servers:write` |
+| GET | `/api/v1/servers/available-entrypoints` | `servers:write` |
+| GET | `/api/v1/servers` | `servers:read` |
+| POST | `/api/v1/servers` | `servers:write` |
+| GET | `/api/v1/servers/{server_id}` | `servers:read` |
+| PATCH | `/api/v1/servers/{server_id}` | `servers:write` |
+| POST | `/api/v1/servers/{server_id}/test` | `servers:write` |
+| POST | `/api/v1/servers/{server_id}/baseline/approve` | `servers:write` |
+| DELETE | `/api/v1/servers/{server_id}` | `servers:write` |
 
 Create body:
 
@@ -255,10 +257,10 @@ available under the tool endpoint.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/tools` | `tools:read` |
-| GET | `/api/tools/{tool_id}` | `tools:read` |
-| GET | `/api/tools/{tool_id}/baseline-history` | `tools:read` |
-| PATCH | `/api/tools/{tool_id}` | `tools:write` |
+| GET | `/api/v1/tools` | `tools:read` |
+| GET | `/api/v1/tools/{tool_id}` | `tools:read` |
+| GET | `/api/v1/tools/{tool_id}/baseline-history` | `tools:read` |
+| PATCH | `/api/v1/tools/{tool_id}` | `tools:write` |
 
 Patch body (all fields optional):
 
@@ -287,12 +289,12 @@ Patch body (all fields optional):
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/policies` | `policies:read` |
-| GET | `/api/policies/{policy_id}` | `policies:read` |
-| POST | `/api/policies` | `policies:write` |
-| PUT | `/api/policies/{policy_id}` | `policies:write` |
-| DELETE | `/api/policies/{policy_id}` | `policies:write` |
-| POST | `/api/policies/evaluate` | `policies:evaluate` |
+| GET | `/api/v1/policies` | `policies:read` |
+| GET | `/api/v1/policies/{policy_id}` | `policies:read` |
+| POST | `/api/v1/policies` | `policies:write` |
+| PUT | `/api/v1/policies/{policy_id}` | `policies:write` |
+| DELETE | `/api/v1/policies/{policy_id}` | `policies:write` |
+| POST | `/api/v1/policies/evaluate` | `policies:evaluate` |
 
 Create/update body:
 
@@ -332,10 +334,10 @@ instead to preserve audit integrity.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/approvals` | `approvals:read` |
-| GET | `/api/approvals/summary` | `approvals:read` |
-| GET | `/api/approvals/{approval_id}` | `approvals:read` |
-| POST | `/api/approvals/{approval_id}/decision` | `approvals:decide` |
+| GET | `/api/v1/approvals` | `approvals:read` |
+| GET | `/api/v1/approvals/summary` | `approvals:read` |
+| GET | `/api/v1/approvals/{approval_id}` | `approvals:read` |
+| POST | `/api/v1/approvals/{approval_id}/decision` | `approvals:decide` |
 
 Decision body: `{"decision": "approve|reject", "note": "..."}`.
 
@@ -349,15 +351,15 @@ A response cannot be interactively approved — high-risk responses are withheld
 
 | Method | Path | Permission | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/incidents` | `incidents:read` | Filters: `status`, `severity`, `category`, `assigned_to`, `q`; paginated (`page`, `page_size`). |
-| GET | `/api/incidents/summary` | `incidents:read` | Counts by status/severity, active counts and replay totals. |
-| POST | `/api/incidents` | `incidents:write` | Create an incident (201, audited `incident.create`). |
-| GET | `/api/incidents/{incident_id}` | `incidents:read` | Detail with embedded `evidence` and synthesized `timeline`. |
-| PATCH | `/api/incidents/{incident_id}` | `incidents:write` | Update title/description/severity/status/assignee/resolution (audited `incident.update` when fields change). |
-| POST | `/api/incidents/{incident_id}/evidence` | `incidents:write` | Add note, evidence, timeline, control or linked request event (201, audited `incident.evidence.add`). |
-| GET | `/api/incidents/{incident_id}/evidence` | `incidents:read` | List evidence; optional `evidence_type` filter. |
-| GET | `/api/incidents/{incident_id}/timeline` | `incidents:read` | Chronological timeline synthesized from creation + evidence records. |
-| POST | `/api/incidents/{incident_id}/replay` | `incidents:replay` | Sanitized in-memory replay of linked request events (audited `incident.replay`). |
+| GET | `/api/v1/incidents` | `incidents:read` | Filters: `status`, `severity`, `category`, `assigned_to`, `q`; paginated (`page`, `page_size`). |
+| GET | `/api/v1/incidents/summary` | `incidents:read` | Counts by status/severity, active counts and replay totals. |
+| POST | `/api/v1/incidents` | `incidents:write` | Create an incident (201, audited `incident.create`). |
+| GET | `/api/v1/incidents/{incident_id}` | `incidents:read` | Detail with embedded `evidence` and synthesized `timeline`. |
+| PATCH | `/api/v1/incidents/{incident_id}` | `incidents:write` | Update title/description/severity/status/assignee/resolution (audited `incident.update` when fields change). |
+| POST | `/api/v1/incidents/{incident_id}/evidence` | `incidents:write` | Add note, evidence, timeline, control or linked request event (201, audited `incident.evidence.add`). |
+| GET | `/api/v1/incidents/{incident_id}/evidence` | `incidents:read` | List evidence; optional `evidence_type` filter. |
+| GET | `/api/v1/incidents/{incident_id}/timeline` | `incidents:read` | Chronological timeline synthesized from creation + evidence records. |
+| POST | `/api/v1/incidents/{incident_id}/replay` | `incidents:replay` | Sanitized in-memory replay of linked request events (audited `incident.replay`). |
 
 Create body: `title` (3–250 chars), `description`, `severity`
 (`low|medium|high|critical`), `category`, optional `assigned_to` (must be an active
@@ -430,10 +432,10 @@ the production decision. Results are not broadcast over WebSocket.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/reports` | `reports:read` |
-| GET | `/api/reports/{report_type}` | `reports:read` |
+| GET | `/api/v1/reports` | `reports:read` |
+| GET | `/api/v1/reports/{report_type}` | `reports:read` |
 
-All roles hold `reports:read`. `GET /api/reports` returns the report catalog.
+All roles hold `reports:read`. `GET /api/v1/reports` returns the report catalog.
 `report_type` is `executive`, `incidents` or `evaluations`. Reports are generated
 on demand from database state and are not persisted.
 
@@ -467,10 +469,10 @@ certifications.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/models` | `models:read` |
-| GET | `/api/models/semantic` | `models:read` |
-| GET | `/api/models/behavior` | `models:read` |
-| GET | `/api/models/versions` | `models:read` |
+| GET | `/api/v1/models` | `models:read` |
+| GET | `/api/v1/models/semantic` | `models:read` |
+| GET | `/api/v1/models/behavior` | `models:read` |
+| GET | `/api/v1/models/versions` | `models:read` |
 
 Read-only inventory built from bundled artifacts, metadata and database rows; no
 metrics are computed on request.
@@ -499,8 +501,8 @@ metrics are computed on request.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/sandbox/status` | `sandbox:read` |
-| POST | `/api/sandbox/execute` | `sandbox:execute` (administrators only) |
+| GET | `/api/v1/sandbox/status` | `sandbox:read` |
+| POST | `/api/v1/sandbox/execute` | `sandbox:execute` (administrators only) |
 
 The optional Docker sandbox is **fail-closed** and disabled by default
 (`SANDBOX_ENABLED=false`). `GET /status` accepts `fresh=true` to bypass the
@@ -542,9 +544,9 @@ Docker daemon in the delivery environment; automated tests mock availability.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/audit-logs` | `audit:read` |
-| GET | `/api/audit-logs/export` | `audit:read` |
-| GET | `/api/audit-logs/{log_id}` | `audit:read` |
+| GET | `/api/v1/audit-logs` | `audit:read` |
+| GET | `/api/v1/audit-logs/export` | `audit:read` |
+| GET | `/api/v1/audit-logs/{log_id}` | `audit:read` |
 
 Filters: `action`, `actor`, `resource_type`, `outcome` (`success|failure`), `q`,
 `start`, `end`, page, page_size. Export supports `format`. The export action is
@@ -554,11 +556,11 @@ recorded after rows are materialized so the trail is complete.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/lab/cases` | `research:read` |
-| POST | `/api/lab/run` | `lab:run` |
-| GET | `/api/lab/latest` | `research:read` |
-| GET | `/api/lab/runs` | `research:read` |
-| GET | `/api/lab/runs/{run_id}` | `research:read` |
+| GET | `/api/v1/lab/cases` | `research:read` |
+| POST | `/api/v1/lab/run` | `lab:run` |
+| GET | `/api/v1/lab/latest` | `research:read` |
+| GET | `/api/v1/lab/runs` | `research:read` |
+| GET | `/api/v1/lab/runs/{run_id}` | `research:read` |
 
 Run body: `{"categories": ["prompt_injection"]}` or `{}` for the full active corpus.
 The run uses real detection/policy/risk code against an isolated in-memory registry and
@@ -570,13 +572,13 @@ events, threats or WebSocket messages. A run with no matching active cases retur
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/evaluations/overview` | `evaluations:read` |
-| GET | `/api/evaluations/datasets` | `evaluations:read` |
-| GET | `/api/evaluations/dataset` | `evaluations:read` |
-| POST | `/api/evaluations/runs` | `evaluations:write` |
-| GET | `/api/evaluations/runs` | `evaluations:read` |
-| GET | `/api/evaluations/runs/{run_id}` | `evaluations:read` |
-| GET | `/api/evaluations/runs/{run_id}/export` | `evaluations:read` |
+| GET | `/api/v1/evaluations/overview` | `evaluations:read` |
+| GET | `/api/v1/evaluations/datasets` | `evaluations:read` |
+| GET | `/api/v1/evaluations/dataset` | `evaluations:read` |
+| POST | `/api/v1/evaluations/runs` | `evaluations:write` |
+| GET | `/api/v1/evaluations/runs` | `evaluations:read` |
+| GET | `/api/v1/evaluations/runs/{run_id}` | `evaluations:read` |
+| GET | `/api/v1/evaluations/runs/{run_id}/export` | `evaluations:read` |
 
 The bundled dataset is MCPBench-Security `1.0.0` (80 authored scenarios, SHA-256
 verified against the manifest; a stored dataset whose hash does not match returns
@@ -594,9 +596,9 @@ and known failures.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/research/overview` | `research:read` |
-| POST | `/api/research/benchmark` | `lab:run` |
-| GET | `/api/research/dataset` | `research:read` |
+| GET | `/api/v1/research/overview` | `research:read` |
+| POST | `/api/v1/research/benchmark` | `lab:run` |
+| GET | `/api/v1/research/dataset` | `research:read` |
 
 Overview returns the confusion matrix (TP/FP/FN/TN), precision/recall/F1/accuracy/FPR/
 FNR/specificity, per-category and per-label metrics, risk distribution, corpus counts,
@@ -613,8 +615,8 @@ CSV or JSON.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/settings` | `policies:write` |
-| PUT | `/api/settings/{key}` | `policies:write` |
+| GET | `/api/v1/settings` | `policies:write` |
+| PUT | `/api/v1/settings/{key}` | `policies:write` |
 
 Supported keys: `risk_weights`, `thresholds`, `gateway`, `detection`, `notifications`,
 `retention`.
@@ -631,14 +633,14 @@ is audited with before/after values.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/roles` | `users:write` |
-| GET | `/api/users` | `users:write` |
-| POST | `/api/users` | `users:write` |
-| PATCH | `/api/users/{user_id}` | `users:write` |
-| GET | `/api/clients` | `clients:read` |
-| POST | `/api/clients` | `clients:write` |
-| PATCH | `/api/clients/{client_id}` | `clients:write` |
-| POST | `/api/clients/{client_id}/rotate-key` | `clients:write` |
+| GET | `/api/v1/roles` | `users:write` |
+| GET | `/api/v1/users` | `users:write` |
+| POST | `/api/v1/users` | `users:write` |
+| PATCH | `/api/v1/users/{user_id}` | `users:write` |
+| GET | `/api/v1/clients` | `clients:read` |
+| POST | `/api/v1/clients` | `clients:write` |
+| PATCH | `/api/v1/clients/{client_id}` | `clients:write` |
+| POST | `/api/v1/clients/{client_id}/rotate-key` | `clients:write` |
 
 User create: `email`, `full_name`, `password` (≥10 chars), `role`. Update: full_name,
 password, role, `is_active`. Client create: `name`, `description`, `role`; update adds
@@ -649,13 +651,13 @@ Rotating a key returns the new plaintext key once.
 
 | Method | Path | Permission |
 | --- | --- | --- |
-| GET | `/api/alerts` | `threats:read` |
-| GET | `/api/alerts/summary` | `threats:read` |
-| GET | `/api/alerts/{alert_id}` | `threats:read` |
-| POST | `/api/alerts/{alert_id}/acknowledge` | `threats:write` |
-| GET | `/api/detection-rules` | `policies:read` |
-| GET | `/api/detection-rules/{rule_pk}` | `policies:read` |
-| PATCH | `/api/detection-rules/{rule_pk}` | `policies:write` |
+| GET | `/api/v1/alerts` | `threats:read` |
+| GET | `/api/v1/alerts/summary` | `threats:read` |
+| GET | `/api/v1/alerts/{alert_id}` | `threats:read` |
+| POST | `/api/v1/alerts/{alert_id}/acknowledge` | `threats:write` |
+| GET | `/api/v1/detection-rules` | `policies:read` |
+| GET | `/api/v1/detection-rules/{rule_pk}` | `policies:read` |
+| PATCH | `/api/v1/detection-rules/{rule_pk}` | `policies:write` |
 
 Detection-rule updates are limited to `enabled` and `severity`; the seeded lexical
 rule catalogue is otherwise maintained in code/seed data.
@@ -704,7 +706,7 @@ different credential returns `403`.
 
 ## WebSocket
 
-1. `POST /api/auth/ws-ticket` with the dashboard session.
+1. `POST /api/v1/auth/ws-ticket` with the dashboard session.
 2. Connect to
    `ws://127.0.0.1:8000/ws/security-events?ticket=<ticket>`.
 3. The ticket is single-use, expires after `WS_TICKET_SECONDS` (60), and is bound to an
