@@ -276,9 +276,12 @@ and are encoded in CI; dependency/secret hygiene jobs exist in CI. Model artifac
 loaded locally with integrity/availability checks.
 
 **Residual:** Python dependency audit is non-blocking (`pip-audit || true`) and npm audit
-is critical-only; no SBOM, image signing or provenance attestation is included, and CI
-was locally validated (YAML, structure and command equivalents) but not executed
-on GitHub in this environment. Run these in CI for production.
+is critical-only; no SBOM, image signing or provenance attestation is included. GitHub
+Actions CI executes the workflow and run #2
+([52688646957](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957)) passed
+all six jobs, but container images are build-only (not pushed) and `actionlint` was
+unavailable locally. Treat dependency gates, SBOM and image signing as production
+hardening.
 
 ### T16 — Misconfiguration and unsafe defaults
 

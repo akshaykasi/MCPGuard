@@ -6,6 +6,8 @@ MCPGuard sits between MCP clients and upstream Model Context Protocol (MCP) serv
 
 The gateway is a real MCP endpoint: it uses the official MCP Python SDK (`mcp==1.30.0`) and standards-compatible **Streamable HTTP** with stateful JSON-RPC sessions. It can proxy local **stdio** MCP servers and explicitly allowlisted **Streamable HTTP** upstreams. No traffic, threat, evaluation or research result in the dashboard is fabricated by the API.
 
+Repository: <https://github.com/akshaykasi/MCPGuard> · CI: [GitHub Actions](https://github.com/akshaykasi/MCPGuard/actions/workflows/ci.yml) — all six jobs passed in [run #2](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957) on `cbd81b8`.
+
 ---
 
 ## What is real, and what is synthetic
@@ -69,7 +71,7 @@ The UI and API label synthetic evidence. Missing datasets are shown as empty rat
   - Optional fail-closed Docker sandbox runner: disabled by default, unavailable Docker/image returns `503` with an explicit reason and no code execution; mocked in tests only (**not verified against a live Docker daemon**).
   - CSV/JSON exports, retention tooling, OpenAPI at `/docs` and `/openapi.json`.
   - SQLite local mode, PostgreSQL/Supabase via async SQLAlchemy, Alembic migrations.
-  - Dockerfiles and Compose topology for PostgreSQL + backend + frontend (written; container execution not verified in this environment).
+  - Dockerfiles and Compose topology for PostgreSQL + backend + frontend (both images build in CI; Compose/live container execution not verified locally).
 
 ---
 
@@ -224,7 +226,7 @@ All benchmark numbers are descriptive measurements on small, authored, English-c
 
 ---
 
-## Verification snapshot (2026-12-29)
+## Verification snapshot (2026-12-30)
 
 | Check | Result |
 | --- | --- |
@@ -237,7 +239,7 @@ All benchmark numbers are descriptive measurements on small, authored, English-c
 | Frontend ESLint | 0 errors, 0 warnings (`--max-warnings=0`) |
 | Frontend Vitest | **11 files / 92 tests passed** |
 | Next.js production build | Passed (standalone output) |
-| Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; run with `PLAYWRIGHT_CHANNEL=msedge` locally) |
+| Frontend Playwright E2E | **23 passed** across 4 specs (`public`, `graph`, `behavior`, `evaluations`; `PLAYWRIGHT_CHANNEL=msedge` locally; bundled Chromium in CI) |
 | Real MCP gateway suite (`scripts/verify_gateway.py`) | **21/21 checks passed** |
 | Demo workflow (`scripts/demo_workflow.py`) | **31 passed, 0 failed** (live local run) |
 | MCPBench-Security CLI | Test/validation/train artifacts committed under `evaluation/results/` |
@@ -245,8 +247,9 @@ All benchmark numbers are descriptive measurements on small, authored, English-c
 | Clean-clone verification (commit `0548c8d`) | Passed: 334 tracked files, no `.env`/DB/runtime artifacts; backend 82 passed / 85% coverage, Ruff/Bandit clean; frontend `npm ci`, lint (`--max-warnings=0`), TypeScript, 92 Vitest tests, production build and 23 Playwright tests |
 | Secret hygiene scan | No real credentials tracked; content hits are synthetic test/demo fixtures only; CI secret check clean |
 | Local CI workflow validation | YAML structure, referenced paths/scripts and local Ruff/Bandit/secret-check equivalents verified; `actionlint` unavailable |
-| Docker Compose / container builds / live sandbox | **Not verified** — Docker was unavailable in this environment |
-| GitHub Actions CI | Workflow written and locally validated; **not executed on GitHub** (no remote configured) |
+| Container image builds (CI) | **Passed** — backend and frontend images built in GitHub Actions CI (not pushed) |
+| Docker Compose / live containers / live sandbox | **Not verified** — Docker was unavailable locally; Compose and containers were not run |
+| GitHub Actions CI | **Passing** — [run #2](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957) on `cbd81b8`: all 6 jobs passed (backend, Semgrep, frontend, Playwright E2E, dependency/secret hygiene, container image builds) |
 
 Reproduce the main checks:
 
@@ -313,7 +316,7 @@ Detailed evidence, known negative checks and residual gaps are recorded in [docs
 - Behavior baselines train only on live allowed completed events; benchmark behavioral baselines are fitted per scenario in untimed preparation (scoring behavior, not the online lifecycle).
 - Baseline approval detects metadata change, not malicious implementation logic.
 - Neo4j sync is opt-in and unverified against a live server; the Docker sandbox is disabled by default and fails closed.
-- Docker/Compose assets are provided but were not executed in the original development environment because Docker was unavailable. Verify them in your target environment before production use.
+- Docker/Compose assets are provided; both container images build in CI (not pushed), but Docker Compose and live containers were not executed locally because Docker was unavailable. Verify them in your target environment before production use.
 
 MCPGuard is intended for security research and controlled deployments. Review [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before relying on it as a sole control.
 

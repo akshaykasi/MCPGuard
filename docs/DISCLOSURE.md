@@ -130,9 +130,10 @@ directly contradict a documented invariant:
 - documentation typos or broken links that have no security consequence (ordinary
   issues are welcome publicly).
 
-**Unverified deployment paths:** Docker Compose/container builds, live
+**Unverified deployment paths:** Docker Compose/live container execution, live
 PostgreSQL/Supabase, live Neo4j sync and live Docker sandbox execution were not
-exercised in the original delivery environment. A concrete implementation or
+exercised in the original delivery environment (both container images build in
+GitHub Actions CI, but the stack was not run). A concrete implementation or
 configuration vulnerability in those paths is still in scope and welcome; claims
 that they "should have been tested live" are already documented gaps.
 

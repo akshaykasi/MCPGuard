@@ -5,7 +5,7 @@ master specification, the verified evidence, and the environment blockers that
 remain. Status values: **Done**, **In progress**, **Partial**, **Blocked**
 (external dependency unavailable), **Not started**.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Baseline inherited from prior work
 
@@ -32,26 +32,28 @@ cycle started (imported as git commit `091899a`):
 | 6 — Enterprise Dashboard | Public landing `/`, 17 console pages, auth/proxy boundary, navigation, loading/empty/success/error states, tests | **Done** | Dashboard shows only backend data; Vitest 92 + Playwright 23 + Next build pass |
 | 7 — Evaluation Lab | MCPBench-Security dataset (80 scenarios, splits), five baselines, metrics, exports, Evaluation Lab page | **Done** | Experiments reproducible via documented commands; test-split target misses reported |
 | 8 — Incident Management | Incidents, evidence, timeline, notes, sanitized in-memory replay, dashboard UI | **Done** | Synthetic incident investigated and safely replayed with no gateway side effects |
-| 9 — Testing & Hardening | Backend tests, frontend tests, lint, security scans, coverage, CI workflows, demo workflow | **Done** (CI not executed on GitHub) | Critical workflows pass automated tests; limits documented |
-| 10 — Deployment & Research | Docker/Compose assets reviewed, setup/deployment docs, research report, dataset/model cards, ADRs, ER diagram, incident playbook, disclosure, portfolio | **Done** (docs); live Docker/PostgreSQL/Neo4j/sandbox verification **Blocked** | Deployment verified or blockers documented |
-| 11 - Local pre-release hardening | ESLint cleanup, secret checks, clean-clone verification, local CI workflow validation, static Docker asset fixes | **Done** (CI not executed on GitHub; Docker unverified) | 0 ESLint warnings; clean clone passes backend/frontend gates; CI YAML validated locally |
+| 9 — Testing & Hardening | Backend tests, frontend tests, lint, security scans, coverage, CI workflows, demo workflow | **Done** (CI passing on GitHub) | Critical workflows pass automated tests; limits documented |
+| 10 — Deployment & Research | Docker/Compose assets reviewed, setup/deployment docs, research report, dataset/model cards, ADRs, ER diagram, incident playbook, disclosure, portfolio | **Done** (docs); container images build in CI; live Compose/PostgreSQL/Neo4j/sandbox verification **Blocked** | Deployment verified or blockers documented |
+| 11 - Local pre-release hardening | ESLint cleanup, secret checks, clean-clone verification, local CI workflow validation, static Docker asset fixes | **Done** (CI run #2 passed all 6 jobs; live Docker/Compose still unverified) | 0 ESLint warnings; clean clone passes backend/frontend gates; CI YAML validated locally |
 
 ## Known environment constraints
 
-- **Docker is not installed** in this environment. Container builds, Compose
-  startup/health checks and live execution of the optional Docker sandbox were
-  not run; they are documented as unverified deployment gates. Compose assets and
-  the disabled-by-default fail-closed sandbox are covered by static review and
-  mocked tests only.
+- **Docker is not installed locally.** Both backend and frontend container images
+  build successfully in GitHub Actions CI (run #2, build-only, not pushed), but
+  Compose startup/health checks and live execution of the optional Docker sandbox
+  were not run locally; they are documented as unverified deployment gates.
+  Compose assets and the disabled-by-default fail-closed sandbox are covered by
+  static review and mocked tests only.
 - **PostgreSQL / Supabase servers are not available locally.** Alembic
   migrations, seed idempotency and maintenance were verified on SQLite databases;
   the PostgreSQL URL and schema were reviewed but not integration-tested against a
   live PostgreSQL/Supabase server.
 - **No live Neo4j server is available.** Graph sync is explicit-only and tested
   with a fake driver; live connectivity and Cypher compatibility are unverified.
-- **No remote GitHub repository or hosting credentials** are configured. Nothing
-  has been pushed or deployed. The CI workflow is written and was validated
-  locally on 2026-12-29 (see Phase 11) but has not executed on GitHub.
+- **Repository published.** <https://github.com/akshaykasi/MCPGuard> (`main`
+  tracks `origin/main`). GitHub Actions run #2 on `cbd81b8` passed all six jobs;
+  `main` CI is green. No hosting/deployment credentials were configured and
+  nothing was deployed.
 - **`actionlint` is not installed.** CI workflow validation was limited to PyYAML
   parsing, job/step structure checks, referenced path/script existence and local
   reproduction of the Ruff, Bandit and secret-check commands.
@@ -94,12 +96,15 @@ f6b9265 docs: add ADRs, model cards, incident playbook, research report and port
 4fd4847 docs: refresh architecture, security, benchmark and verification documentation
 17877f1 docs: finalize delivery progress tracker and documentation index
 0548c8d Harden pre-release checks and frontend lint gate
+7a50bc3 docs: record pre-release hardening verification
+cbd81b8 Fix CI Playwright runner and frontend image public directory
 ```
 
-Commits `17877f1` and `0548c8d` completed the tracker close-out and pre-release
-hardening; a final documentation commit records the hardening verification.
-Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
-`styles.css`) were left untouched and uncommitted.
+Commits through `cbd81b8` were pushed to `origin/main` at
+<https://github.com/akshaykasi/MCPGuard>; a follow-up documentation commit records
+the published repository and CI run #2. Unrelated pre-existing root files
+(`assets/`, `fonts/`, `index.html`, `main.js`, `styles.css`) were left untouched
+and uncommitted.
 
 ## Phase log
 
@@ -415,7 +420,8 @@ Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
   relabeled or tuned away.
 - CI workflow written (`.github/workflows/ci.yml`) for backend lint/tests/coverage,
   Bandit, Semgrep, frontend lint/typecheck/unit/build/E2E (locally validated in
-  Phase 11); not executed on GitHub because no remote is configured.
+  Phase 11); after publication, run #2 on `cbd81b8` executed all six jobs
+  successfully (see Phase 12).
 
 ### Phase 10 — Documentation, research and governance close-out
 
@@ -445,7 +451,7 @@ Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 
 ### Phase 11 - Local pre-release hardening
 
-- Commit `0548c8d` (local; not pushed):
+- Commit `0548c8d` (later pushed to `origin/main`):
   - Frontend ESLint warnings reduced 20 -> 0 without relaxing rules: removed
     unused imports (`Incident`, `makeMetrics`) and typed 12 test fetch mocks as
     `vi.fn<typeof fetch>`; `npm run lint` now runs `eslint --max-warnings=0`.
@@ -458,8 +464,9 @@ Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
     summaries, and its health check probes `/api/v1/health`; `.dockerignore`
     excludes `frontend/.env*`, `models/behavior` and `evaluation/results`.
   - Docs: warning counts updated across README and docs; `docs/DEPLOYMENT.md`
-    documents the in-container asset layout. This remains a static review only
-    because Docker is unavailable.
+    documents the in-container asset layout. This was a static review at the
+    time because Docker is unavailable locally; both images later built
+    successfully in GitHub Actions CI (run #2).
 - Clean-clone verification of commit `0548c8d` (fresh local clone with no
   `.env`, `.venv`, `node_modules`, local database or runtime artifacts; 334
   tracked files):
@@ -476,10 +483,36 @@ Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
   (6 jobs: backend, semgrep, frontend, e2e, dependency-scan, docker-build);
   referenced paths, npm scripts and Dockerfiles exist; local equivalents of
   Ruff, Bandit and the secret-check regex passed (including `.env.example`
-  exclusion cases). `actionlint` is not installed, and the workflow has still
-  not run on GitHub.
+  exclusion cases). `actionlint` is not installed locally. The workflow was
+  later executed on GitHub; run #1 exposed two environment/clean-checkout
+  issues and run #2 passed all six jobs (see Phase 12).
 
-## Verification snapshot (2026-12-29)
+### Phase 12 - Publication and GitHub Actions CI (2026-12-30)
+
+- Repository published at <https://github.com/akshaykasi/MCPGuard>. Commit
+  `7a50bc3` recorded the hardening verification docs; CI run #1
+  ([52545299880](https://github.com/akshaykasi/MCPGuard/actions/runs/52545299880))
+  passed backend, Semgrep, frontend and dependency/secret-hygiene jobs, but
+  failed the Playwright and frontend container-build jobs:
+  - Playwright E2E failed during `npx playwright install --with-deps chromium`:
+    `ubuntu-latest` moved to Ubuntu 26.04, while Playwright 1.55 supports only
+    Ubuntu 20.04/22.04/24.04. Failure logs required GitHub sign-in; diagnosis
+    used job/step metadata and the locked Playwright 1.55 platform data.
+  - The frontend image build failed at `COPY --from=builder /app/public ./public`
+    because the empty `frontend/public` directory is not tracked in a clean
+    checkout.
+- Commit `cbd81b8` pinned the `e2e` job to `ubuntu-24.04` (with an explanatory
+  comment) and made the frontend builder run `mkdir -p public && npm run build`.
+- CI run #2
+  ([52688646957](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957))
+  on `cbd81b8` passed all six jobs: Backend lint/security/tests, Semgrep,
+  Frontend lint/typecheck/tests/build, Playwright E2E, Dependency/secret
+  hygiene, and Container image builds (backend and frontend, not pushed).
+- Still unverified: Docker Compose/runtime locally, live PostgreSQL/Supabase,
+  live Neo4j sync, live Docker sandbox execution and any deployed/hosted
+  environment. `actionlint` remains unavailable locally.
+
+## Verification snapshot (2026-12-30)
 
 | Check | Result |
 | --- | --- |
@@ -504,10 +537,11 @@ Unrelated pre-existing root files (`assets/`, `fonts/`, `index.html`, `main.js`,
 | Local CI workflow validation | PyYAML parse, 6 jobs/steps, paths/scripts and local Ruff/Bandit/secret-check equivalents verified; `actionlint` unavailable |
 | Markdown links (40 tracked files) / `git diff --check` | 0 missing targets / clean |
 | `docs/RESEARCH_REPORT.md` structure | Exactly 18 numbered `##` sections |
-| Docker Compose / images / live sandbox | **Not verified** — Docker absent |
+| Container image builds (CI) | **Passed** — backend and frontend images built in GitHub Actions run #2 (not pushed) |
+| Docker Compose / live containers / live sandbox | **Not verified** — Docker absent locally; Compose, runtime and sandbox not run |
 | Live PostgreSQL/Supabase | **Not verified** — SQLite/unit coverage only |
 | Live Neo4j sync | **Not verified** — fake-driver tests only |
-| GitHub Actions CI | Written and locally validated; **not executed on GitHub** (no remote) |
+| GitHub Actions CI | **Passing** — [run #2](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957) on `cbd81b8`: all 6 jobs passed |
 
 ## Remaining external verification gates
 
@@ -523,8 +557,8 @@ verified in this environment:
    Cypher compatibility; keep NetworkX authoritative if sync fails.
 4. Execute the **Docker sandbox** path against a local image once Docker is
    available, confirming fail-closed behavior, limits and audit redaction live.
-5. Run the GitHub Actions workflow on a configured remote (including Semgrep and
-   Playwright with Chromium) and confirm branch/PR checks pass.
+5. Publish/deploy container images to a target environment and verify the
+   deployed stack (CI builds images only; nothing was pushed or deployed).
 6. Before a public/research release: configure a private security-reporting
    channel (per `docs/DISCLOSURE.md`), run an independent penetration test and
    load/soak test, and add an independently authored holdout for evaluation.

@@ -283,7 +283,7 @@ references and writes a `maintenance.retention` audit record.
 | HTTP upstream rejected | Add its exact hostname to `ALLOWED_HTTP_SERVER_HOSTS`. Credentials in URLs and private/link-local IP literals are rejected. |
 | `No module named app` | Set `PYTHONPATH` to the absolute `backend` directory before running uvicorn, scripts or Alembic. |
 | SQLite database looks empty | Relative URLs resolve against `backend/`, not your shell's current directory. The default file is `backend/mcpguard.db`. |
-| Docker build not run | Docker was not installed in the original environment. See [DEPLOYMENT.md](DEPLOYMENT.md) and validate the Compose stack in your environment. |
+| Docker build / Compose | Both images build in GitHub Actions CI, but Docker was not installed locally. See [DEPLOYMENT.md](DEPLOYMENT.md) and validate the Compose stack in your environment. |
 
 ## Next steps
 

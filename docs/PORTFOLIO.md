@@ -5,10 +5,9 @@ interviews, a two-minute demo video and an architecture presentation. All measur
 numbers are from the committed 2026-12-29 artifacts and verification record; see
 [BENCHMARK.md](BENCHMARK.md), [DATASET_CARD.md](DATASET_CARD.md),
 [MODEL_CARD.md](MODEL_CARD.md), [RESEARCH_REPORT.md](RESEARCH_REPORT.md) and
-[VERIFICATION.md](VERIFICATION.md). Replace any bracketed placeholder with your own
-link or detail before publishing. Do not add claims that the project was deployed,
-independently audited or run on live PostgreSQL/Neo4j/Docker — those paths are
-documented but unverified in this environment.
+[VERIFICATION.md](VERIFICATION.md). Do not add claims that the project was deployed,
+independently audited or run on live PostgreSQL/Neo4j/Docker Compose — those
+runtime paths remain documented but unverified in this environment.
 
 ## 1. Three resume bullets
 
@@ -103,10 +102,13 @@ clean, Semgrep clean from an isolated tool environment, TypeScript/ESLint
 (0 errors, 0 warnings) and production build passed, 11 Vitest files / 92 tests,
 23 Playwright E2E tests, 21/21 live gateway checks and 31/31 live demo checks.
 A fresh clean clone of commit `0548c8d` passed the backend and frontend gates
-and secret checks; the CI workflow YAML was validated locally (`actionlint`
-unavailable). Docker Compose/container builds, live PostgreSQL, live Neo4j sync,
-live Docker sandbox execution and GitHub Actions execution on GitHub were not
-verified in the original environment and are documented as deployment gates.
+and secret checks. The repository is published at
+<https://github.com/akshaykasi/MCPGuard>; GitHub Actions CI run #2 on `cbd81b8`
+passed all six jobs, including both build-only container images (the E2E job is
+pinned to `ubuntu-24.04` because Playwright 1.55 does not support Ubuntu 26.04).
+Docker Compose/live containers, live PostgreSQL, live Neo4j sync and live Docker
+sandbox execution were not verified locally and remain documented deployment
+gates; `actionlint` is unavailable locally.
 
 ## 3. GitHub description
 
@@ -116,7 +118,7 @@ verified in the original environment and are documented as deployment gates.
 
 **Extended description (for a repository README intro or project page):**
 
-> MCPGuard is a research-oriented security gateway for the Model Context Protocol. It mediates real MCP tool calls with default-deny authorization, deny-overrides policies, exact-argument single-use approvals, response withholding and secret/PII redaction, then layers deterministic rules, a local semantic classifier, causal graph rules and per-client anomaly analytics into an explainable six-factor risk score. A Next.js console supports live monitoring, approvals, graph/behavior exploration, incident investigation and replay, evaluation lab and reports. MCPBench-Security v1.0.0 provides 80 authored scenarios and five cumulative baselines with committed artifacts and honest error analysis. Verified locally on SQLite with 82 backend tests (85% coverage), 92 frontend unit tests and 23 Playwright tests; Docker/PostgreSQL/Neo4j/sandbox deployment paths are documented but unverified in the delivery environment.
+> MCPGuard is a research-oriented security gateway for the Model Context Protocol. It mediates real MCP tool calls with default-deny authorization, deny-overrides policies, exact-argument single-use approvals, response withholding and secret/PII redaction, then layers deterministic rules, a local semantic classifier, causal graph rules and per-client anomaly analytics into an explainable six-factor risk score. A Next.js console supports live monitoring, approvals, graph/behavior exploration, incident investigation and replay, evaluation lab and reports. MCPBench-Security v1.0.0 provides 80 authored scenarios and five cumulative baselines with committed artifacts and honest error analysis. Verified locally on SQLite with 82 backend tests (85% coverage), 92 frontend unit tests, 23 Playwright tests and 21/21 live gateway checks; GitHub Actions CI passes all six jobs including build-only container images. Live Docker Compose/PostgreSQL/Neo4j/sandbox deployment paths are documented but unverified in the delivery environment.
 
 **Suggested repository topics:** `model-context-protocol`, `mcp`, `ai-security`, `prompt-injection`, `security-gateway`, `fastapi`, `nextjs`, `anomaly-detection`, `isolation-forest`, `security-benchmark`
 
@@ -151,14 +153,16 @@ verified in the original environment and are documented as deployment gates.
 > is reported and preserved rather than tuned away. The 28-case Security Lab
 > regression line is 27/28 for the same reason.
 >
-> Verification is local: 82 backend tests (85% coverage), 92 Vitest tests, 23
-> Playwright tests, 21/21 live gateway checks and 31/31 demo checks, plus clean
-> Ruff/Bandit/Semgrep runs. Docker, live PostgreSQL, live Neo4j sync and live
-> sandbox execution remain documented deployment gates, not claimed results.
+> Verification: 82 backend tests (85% coverage), 92 Vitest tests, 23 Playwright
+> tests, 21/21 live gateway checks and 31/31 demo checks, plus clean
+> Ruff/Bandit/Semgrep runs. The public GitHub Actions CI workflow passes all six
+> jobs, including build-only Docker images for the backend and dashboard. Live
+> Docker Compose, PostgreSQL, Neo4j sync and sandbox execution remain documented
+> deployment gates, not claimed results.
 >
 > MCPGuard is a research project, not a certified security boundary. I’d welcome
 > feedback on the threat model, benchmark methodology and false-positive handling.
-> [Repository link — add when published] #MCP #AISecurity #AppSec #SecurityEngineering
+> https://github.com/akshaykasi/MCPGuard #MCP #AISecurity #AppSec #SecurityEngineering
 
 ## 5. Two-minute interview explanation
 
@@ -193,10 +197,12 @@ verified in the original environment and are documented as deployment gates.
 > 92 frontend unit tests, 23 Playwright tests, and 21 live gateway checks.
 >
 > The most important lessons were about scoping claims honestly: the benchmark is
-> small and same-author, behavioral analysis needs fail-safes, and deployment
-> paths like Docker, live PostgreSQL and Neo4j were not available to verify, so I
-> documented them as gaps. I think the project demonstrates both security
-> engineering judgment and reproducible evaluation."
+> small and same-author, behavioral analysis needs fail-safes, and live
+> deployment paths like Docker Compose, PostgreSQL and Neo4j were not available
+> locally to verify, even though both container images build in the public CI
+> pipeline. I documented those live-infrastructure gaps honestly. I think the
+> project demonstrates both security engineering judgment and reproducible
+> evaluation."
 
 ## 6. Twenty interview questions and answers
 
@@ -236,7 +242,7 @@ verified in the original environment and are documented as deployment gates.
 
 18. **How are lab runs, replay and incident investigation isolated?** Security Lab and Evaluation Lab use detached in-memory registries and label rows `security_lab`/`evaluation`; they never create live request events, threats, alerts or WebSocket broadcasts. Incident replay (`sanitized_in_memory_replay`) re-evaluates stored sanitized arguments using snapshot/current policies, fresh isolated rate-limit counters and current registry ACLs with no upstream call and no writes to gateway state; the report is stored as evidence with an audit row. Replay cannot recover masked content or reproduce upstream effects.
 
-19. **What are the biggest limitations or unverified paths?** The benchmark/corpora are small, synthetic, English-centric and same-author, so results are descriptive, not production accuracy or independent evidence. Risk scores are heuristics, sanitization is pattern-based, and audit/evidence can be altered by a database administrator. The backend is intentionally single-process (in-memory sessions, rate limits, WebSocket hub, tickets). Docker Compose/container builds, live PostgreSQL/Supabase migrations, live Neo4j sync, live Docker sandbox execution and GitHub Actions execution on GitHub were not verified (the CI workflow was locally validated only); there is no MFA/SSO, penetration test or fuzz/load testing.
+19. **What are the biggest limitations or unverified paths?** The benchmark/corpora are small, synthetic, English-centric and same-author, so results are descriptive, not production accuracy or independent evidence. Risk scores are heuristics, sanitization is pattern-based, and audit/evidence can be altered by a database administrator. The backend is intentionally single-process (in-memory sessions, rate limits, WebSocket hub, tickets). Container images build in GitHub Actions CI (run #2 passed all six jobs, images not pushed), but Docker Compose/live containers, live PostgreSQL/Supabase migrations, live Neo4j sync, live Docker sandbox execution and deployment were not verified; there is no MFA/SSO, penetration test or fuzz/load testing.
 
 20. **What would you improve next, and what did you learn?** Next: build an independently authored multilingual adversarial holdout with pre-registered thresholds and confidence intervals; add per-rule ablation and calibration; improve context-aware handling of defensive quotations on training/validation only; measure full-gateway latency under concurrency; and validate containers, PostgreSQL, Neo4j and the sandbox in staging. The main lesson was that layering learned detection is only credible when deterministic controls stay authoritative, failures degrade safely, and false positives/target misses are reported transparently.
 
@@ -253,7 +259,7 @@ verified in the original environment and are documented as deployment gates.
 | 1:05–1:20 | Open **Threat Graph**, show a `GRP-001` cross-server chain with evidence path; open **Agent Behavior**, show an active `iforest-v1.1.0` profile and features/drift. | "Causal graph rules trace cross-server chains, while per-client Isolation Forest plus robust deviation evidence flags behavior changes. Neither learned model can block autonomously." |
 | 1:20–1:35 | Open **Incidents**; show an incident timeline and evidence; click replay (or show an existing replay report) with options; note no upstream call is made. | "Investigators link request evidence, capture policy/config snapshots and run sanitized in-memory replay without calling upstream tools or mutating gateway state." |
 | 1:35–1:50 | Open **Evaluation Lab** / **Models**; show the 80-scenario dataset, five-baseline leaderboard and test-split metrics; optionally cut to a terminal running the benchmark CLI or show `scripts/verify_gateway.py` output. | "MCPBench-Security has 80 authored scenarios and five cumulative baselines. Full MCPGuard reached 1.0 recall, 0.978 F1 and about 14.8 milliseconds median overhead on test, while honestly missing the FPR target due to one benign false positive." |
-| 1:50–2:00 | Summary card: verification metrics and limits; link to docs. | "It's verified locally with 82 backend tests at 85% coverage and real gateway/demo checks. Docker, live PostgreSQL and Neo4j remain unverified deployment gates — it's research software, not a certified boundary." |
+| 1:50–2:00 | Summary card: verification metrics and limits; link to docs. | "It's verified with 82 backend tests at 85% coverage, real gateway/demo checks, and a passing six-job GitHub Actions CI that builds both images. Live Docker Compose, PostgreSQL and Neo4j remain unverified deployment gates — it's research software, not a certified boundary." |
 
 ## 8. Architecture presentation outline
 
@@ -273,4 +279,4 @@ verified in the original environment and are documented as deployment gates.
 | 9 | Risk scoring and explainability | Six factors/weights (25/20/25/10/10/10), bands 0–29/30–59/60–79/80–100, explicit overrides, response-mode rules, evidence breakdown. | Stress heuristic prioritization, not calibrated probabilities; explicit controls override scores. (0:45) |
 | 10 | Investigation, replay and isolation | Incident timeline/evidence snapshots (event, policies, config); `sanitized_in_memory_replay` no-side-effect design; lab/evaluation/replay isolation; optional fail-closed sandbox and explicit Neo4j sync. | Emphasize no upstream calls/state writes during replay and fail-closed 503 sandbox behavior. (1:00) |
 | 11 | Evaluation and results | MCPBench-Security v1.0.0: 80 scenarios, 11 categories, 31/16/33 splits; five baselines; test table; targets met/missed (`MCPB-068` FP; `MCPB-014` exact mismatch); Security Lab 27/28. | Read metrics precisely, explain one benign false positive causes FPR/benign-completion misses, note same-author/synthetic limits. (1:30) |
-| 12 | Verification, gaps and roadmap | Verification table (82 tests/85% coverage, 92 Vitest, 23 Playwright, 21/21 gateway, 31/31 demo, static scans); unverified Docker/PostgreSQL/Neo4j/sandbox/CI; next steps (independent holdout, calibration, load tests, staging validation). | Close with "research reference implementation, not certified"; invite questions. (1:00) |
+| 12 | Verification, gaps and roadmap | Verification table (82 tests/85% coverage, 92 Vitest, 23 Playwright, 21/21 gateway, 31/31 demo, static scans, GitHub Actions CI run #2 all 6 jobs with both image builds); unverified live Compose/PostgreSQL/Neo4j/sandbox and deployment; next steps (independent holdout, calibration, load tests, staging validation). | Close with "research reference implementation, not certified"; invite questions. (1:00) |

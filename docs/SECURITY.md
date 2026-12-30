@@ -202,7 +202,7 @@ Preserve evidence in a way that does not copy real secrets into tickets or chat.
 - Clean-clone verification of commit `0548c8d` (fresh local clone with 334 tracked files and no ignored artifacts) passed backend 82 tests / 85.06% coverage, Ruff/Bandit, frontend `npm ci` + lint (`--max-warnings=0`) + tsc + 92 Vitest tests + production build + 23 Playwright tests, and secret checks.
 - Real MCP gateway suite (`scripts/verify_gateway.py`) 21/21 checks; synthetic demo workflow (`scripts/demo_workflow.py`) 31/31 checks.
 - Dependencies are pinned in `backend/requirements.txt` and `frontend/package-lock.json`. No SBOM, image signing or blocking Python dependency vulnerability audit is included.
-- CI workflows in `.github/workflows/ci.yml` encode backend lint/Bandit/pytest+coverage, Semgrep, frontend lint (`--max-warnings=0`)/typecheck/Vitest/build, Playwright E2E, dependency/secret hygiene and container builds. The workflow YAML, structure, referenced paths/scripts and local command equivalents were validated locally on 2026-12-29 (`actionlint` unavailable); the workflow was **not executed on GitHub** because no remote is configured.
+- CI workflows in `.github/workflows/ci.yml` encode backend lint/Bandit/pytest+coverage, Semgrep, frontend lint (`--max-warnings=0`)/typecheck/Vitest/build, Playwright E2E, dependency/secret hygiene and container builds. The workflow YAML, structure, referenced paths/scripts and local command equivalents were validated locally on 2026-12-29 (`actionlint` unavailable). On GitHub, run #2 ([52688646957](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957), commit `cbd81b8`) passed all six jobs, including both build-only container images; the E2E job is pinned to `ubuntu-24.04` because Playwright 1.55 does not support Ubuntu 26.04.
 - Security-relevant defaults are conservative: HTTP upstreams are denied unless allowlisted, stdio entrypoints are confined to a root, tool access is default deny, semantic/behavior models never block alone, sandbox is disabled and fail-closed, and production startup rejects a missing JWT secret or default admin password.
 - This project does not claim independent review. Treat new detection rules, policy changes, model artifacts and upstream registrations as code changes requiring review and regression testing.
 
@@ -218,6 +218,6 @@ The following are outside the security claims of this release:
 - DLP, LLM firewalls, WAF, DDoS protection or endpoint security;
 - high availability, distributed rate limiting or cross-replica real-time delivery;
 - compliance certification, data-residency guarantees or a formal audit program;
-- verified Docker/PostgreSQL/Neo4j/sandbox execution in the original environment.
+- live Docker Compose/container execution, PostgreSQL, Neo4j or sandbox execution (container images build in CI, but containers were not run locally).
 
 See [LIMITATIONS.md](LIMITATIONS.md) for the full list and recommended compensating controls.

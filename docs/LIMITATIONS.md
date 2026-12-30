@@ -12,17 +12,18 @@ This page states the limits that matter when deciding whether and how to deploy 
 | Real MCP stdio gateway | Exercised with the official SDK, the research lab server and three synthetic demo servers. |
 | PostgreSQL/Supabase schema | Alembic migration verified on SQLite; PostgreSQL URL and schema reviewed, **not run against a live PostgreSQL/Supabase server** in this environment. |
 | Neo4j graph sync | Implemented as opt-in explicit sync and unit-tested with a fake driver; **not run against a live Neo4j server**. |
-| Docker/Compose and container images | Files provided and statically reviewed; **not built or run** because Docker was unavailable. |
+| Container image builds | Both backend and frontend images build successfully in GitHub Actions CI (run #2, build-only, not pushed). |
+| Docker Compose and container runtime | Files provided and statically reviewed; **not run** because Docker was unavailable locally. |
 | Docker sandbox execution | Fail-closed path tested; live Docker execution path is mocked in tests and **not verified against a real Docker daemon**. |
 | High availability / multiple replicas | **Not supported** as-is (in-process sessions, rate limits, WebSocket hub, ticket replay store). |
 | Load, soak, fuzz, chaos testing | Not performed. |
 | Independent penetration test / DAST | Not performed. |
-| Static analysis | Ruff, Bandit (`-ll`) and Semgrep (`p/python`, `p/typescript`, `p/secrets`) were run locally and pass on the repository as of 2026-12-29. GitHub Actions workflows are written and were locally validated (YAML, structure, paths and command equivalents) but **were not executed on GitHub** (no remote configured; `actionlint` unavailable). |
-| Dependency scanning | `pip-audit` is non-blocking (`|| true`) and `npm audit` runs at `--critical` in the written CI; no SBOM, image signing or provenance attestation. |
+| Static analysis | Ruff, Bandit (`-ll`) and Semgrep (`p/python`, `p/typescript`, `p/secrets`) pass locally (as of 2026-12-29) and in GitHub Actions CI run #2 ([52688646957](https://github.com/akshaykasi/MCPGuard/actions/runs/52688646957)) on `cbd81b8`; all six CI jobs passed. `actionlint` is unavailable locally. |
+| Dependency scanning | `pip-audit` is non-blocking (`|| true`) and `npm audit` runs at `--critical` in CI; no SBOM, image signing or provenance attestation. |
 | Automated browser suite | Committed and run: 11 Vitest files (92 tests) and 4 Playwright specs (23 tests). |
 | Compliance certification (SOC 2, ISO 27001, HIPAA, etc.) | None. |
 
-Treat the container, managed-database and Neo4j paths as deployment gates: build, run and test them in staging before production. See [DEPLOYMENT.md](DEPLOYMENT.md).
+Container images build in CI; treat Docker Compose/runtime, managed-database and Neo4j paths as deployment gates: run and test them in staging before production. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 2. Detection limitations
 
@@ -128,7 +129,7 @@ Treat the container, managed-database and Neo4j paths as deployment gates: build
 ## 10. Security assurance gaps
 
 - No independent penetration test, threat-model review or external code audit.
-- Automated static analysis (Ruff, Bandit, Semgrep) runs locally; CI workflows were locally validated but not executed on GitHub in this environment.
+- Automated static analysis (Ruff, Bandit, Semgrep) runs locally and in GitHub Actions CI (run #2 passed all six jobs); `actionlint` was unavailable locally.
 - No DAST, fuzzing of the MCP transport, policy parser, sanitizer or schema validator, load/soak testing, or live PostgreSQL/Neo4j/Docker integration tests.
 - No SBOM, image signing or provenance attestation; dependency audit is informational/non-blocking for Python.
 - No formal verification of the policy engine, approval state machine or sandbox settings.
@@ -145,7 +146,7 @@ Treat the container, managed-database and Neo4j paths as deployment gates: build
 - That all secrets or personal data are removed from evidence, exports or incident snapshots.
 - That audit records or incident evidence are immutable against database administrators.
 - That the gateway provides OS-level sandboxing, tenant isolation or high availability.
-- That Neo4j sync, Docker Compose, container builds or live sandbox execution have been verified in this environment.
+- That Neo4j sync, Docker Compose, live container runtime or live sandbox execution have been verified in this environment (container images build in CI, but containers were not run locally).
 - That the deployment is compliant with any regulatory framework.
 
 ## 12. Recommended use

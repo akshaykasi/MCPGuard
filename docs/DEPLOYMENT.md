@@ -6,11 +6,13 @@ and upgrade procedures. It documents the repository as implemented, including th
 parts that were **not executed** in the original environment.
 
 > **Verification status:** Docker was not installed in the environment where this
-> release was built. The Dockerfiles and Compose topology were reviewed statically
-> but were **not built or run**. PostgreSQL/Supabase were not exercised at runtime;
-> the schema and URL handling were reviewed and the Alembic migration was verified
-> on SQLite. Treat container and managed-database deployment as gates that must be
-> validated in your own staging environment before production.
+> release was built. Both `backend/Dockerfile` and `frontend/Dockerfile` build
+> successfully in GitHub Actions CI (run #2, build-only, not pushed), but the
+> Dockerfiles and Compose topology were **not run** locally and the Compose stack
+> was not started. PostgreSQL/Supabase were not exercised at runtime; the schema
+> and URL handling were reviewed and the Alembic migration was verified on
+> SQLite. Treat Compose/runtime and managed-database deployment as gates that
+> must be validated in your own staging environment before production.
 
 ## 1. Deployment topology
 
@@ -559,7 +561,7 @@ See [SECURITY.md](SECURITY.md) for the credential model and reporting process, a
 | Admin password change in `.env` has no effect | Seeding only creates an absent user. Change the password via the dashboard/API or create a new admin. |
 | Demo client still works after removing the env var | Removing the key does not delete the seeded client. Deactivate it in **Settings → MCP clients**. |
 | Frontend shows old API/WS host after changing `.env` | `NEXT_PUBLIC_*` are build-time. Rebuild the frontend image. |
-| Docker build not run | Docker was unavailable in the original environment; validate the stack in staging. |
+| Compose stack not run | Both images build in CI, but Docker was unavailable locally for Compose; validate the stack in staging. |
 
 ## 13. Deployment acceptance checklist
 
